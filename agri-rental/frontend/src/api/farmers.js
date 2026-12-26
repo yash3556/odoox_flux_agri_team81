@@ -22,3 +22,15 @@ export function createField(token, farmerId, payload) {
     body: payload,
   });
 }
+
+export function getFarmerDashboard(token) {
+  return apiRequest("/api/v1/farmers/me/dashboard", { token });
+}
+
+export function createFarmerField(token, payload) {
+  return apiRequest("/api/v1/farmers/me/fields", {
+    method: "POST",
+    token,
+    body: payload,
+  });
+}

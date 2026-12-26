@@ -108,3 +108,16 @@ async def list_outbox(
     )
     documents = await cursor.to_list(length=page_size)
     return [serialize_document(document) for document in documents]
+
+
+async def list_farmer_notifications(
+    database: AsyncDatabase, recipient_mobile: str, page_size: int = 50
+) -> list[dict]:
+    normalized_mobile = normalize_indian_mobile(recipient_mobile)
+    cursor = (
+        database.notification_outbox.find({"recipient_mobile": normalized_mobile})
+        .sort("created_at", -1)
+        .limit(page_size)
+    )
+    documents = await cursor.to_list(length=page_size)
+    return [serialize_document(document) for document in documents]

@@ -5,7 +5,14 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app.utils.phone import normalize_indian_mobile
 
-RequestSource = Literal["call", "whatsapp_voice_note", "missed_call", "walk_in", "sarpanch_group"]
+RequestSource = Literal[
+    "call",
+    "whatsapp_voice_note",
+    "missed_call",
+    "walk_in",
+    "sarpanch_group",
+    "farmer_portal",
+]
 RentalType = Literal[
     "tractor_rotavator", "seed_drill", "combine_harvester", "straw_reaper", "small_tool"
 ]

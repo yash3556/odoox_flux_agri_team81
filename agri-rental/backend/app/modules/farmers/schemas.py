@@ -4,7 +4,11 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.utils.phone import normalize_indian_mobile
 from app.modules.bookings.schemas import BookingRequestResponse
+from app.modules.billing.schemas import BillResponse
 from app.modules.fields.schemas import FieldResponse
+from app.modules.jobs.schemas import JobResponse
+from app.modules.machines.schemas import MachineResponse
+from app.modules.notifications.schemas import OutboxNotification
 
 
 class FarmerCreate(BaseModel):
@@ -43,3 +47,13 @@ class FarmerRecognition(BaseModel):
     farmer: FarmerResponse
     fields: list[FieldResponse]
     past_requests: list[BookingRequestResponse]
+
+
+class FarmerDashboardResponse(BaseModel):
+    farmer: FarmerResponse
+    fields: list[FieldResponse]
+    bookings: list[BookingRequestResponse]
+    jobs: list[JobResponse]
+    bills: list[BillResponse]
+    notifications: list[OutboxNotification]
+    machines: list[MachineResponse]

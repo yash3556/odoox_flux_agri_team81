@@ -5,11 +5,23 @@ from pymongo.asynchronous.database import AsyncDatabase
 
 from app.core.database import get_database
 from app.core.permissions import CurrentUser, require_roles
-from app.modules.farmers.schemas import FarmerCreate, FarmerRecognition, FarmerResponse
-from app.modules.farmers.service import recognize_farmer, register_farmer
+from app.modules.fields.schemas import FieldCreate, FieldResponse
+from app.modules.fields.service import create_field
+from app.modules.farmers.schemas import (
+    FarmerCreate,
+    FarmerDashboardResponse,
+    FarmerRecognition,
+    FarmerResponse,
+)
+from app.modules.farmers.service import (
+    get_farmer_dashboard,
+    recognize_farmer,
+    register_farmer,
+)
 
 router = APIRouter(prefix="/farmers", tags=["farmers"])
 StaffUser = Annotated[CurrentUser, Depends(require_roles("admin", "staff"))]
+FarmerUser = Annotated[CurrentUser, Depends(require_roles("farmer"))]
 
 
 @router.post("", response_model=FarmerResponse, status_code=status.HTTP_201_CREATED)
@@ -40,3 +52,20 @@ async def lookup_farmer(
             detail={"code": "FARMER_NOT_FOUND", "message": "No farmer is registered with this mobile number."},
         )
     return farmer
+
+
+@router.get("/me/dashboard", response_model=FarmerDashboardResponse)
+async def read_farmer_dashboard(
+    database: Annotated[AsyncDatabase, Depends(get_database)],
+    user: FarmerUser,
+) -> FarmerDashboardResponse:
+    return await get_farmer_dashboard(database, user.id)
+
+
+@router.post("/me/fields", response_model=FieldResponse, status_code=status.HTTP_201_CREATED)
+async def add_farmer_field(
+    payload: FieldCreate,
+    database: Annotated[AsyncDatabase, Depends(get_database)],
+    user: FarmerUser,
+) -> FieldResponse:
+    return await create_field(database, user.id, payload)

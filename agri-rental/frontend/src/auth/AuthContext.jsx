@@ -6,7 +6,11 @@ import {
   useState,
 } from "react";
 
-import { getCurrentUser, login as loginRequest } from "../api";
+import {
+  getCurrentUser,
+  login as loginRequest,
+  verifyOtp as verifyOtpRequest,
+} from "../api";
 
 const AuthContext = createContext(null);
 const TOKEN_KEY = "dharti_auth_token";
@@ -67,6 +71,18 @@ export function AuthProvider({ children }) {
     return response;
   }
 
+  async function loginWithOtp(mobile, code) {
+    const response = await verifyOtpRequest(mobile, code);
+    sessionStorage.setItem(TOKEN_KEY, response.access_token);
+    setToken(response.access_token);
+    setUser({
+      id: response.user.id,
+      name: response.user.name,
+      role: response.user.role,
+    });
+    return response;
+  }
+
   function logout() {
     sessionStorage.removeItem(TOKEN_KEY);
     setToken("");
@@ -79,6 +95,7 @@ export function AuthProvider({ children }) {
       user,
       loading,
       login,
+      loginWithOtp,
       logout,
       isAuthenticated: Boolean(token && user),
     }),

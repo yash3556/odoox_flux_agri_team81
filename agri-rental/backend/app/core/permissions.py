@@ -19,7 +19,7 @@ class CurrentUser(BaseModel):
     id: str
     name: str
     phone: str
-    role: Literal["admin", "staff"]
+    role: Literal["admin", "staff", "farmer"]
 
 
 async def get_current_user(
@@ -36,11 +36,22 @@ async def get_current_user(
     try:
         claims = decode_access_token(credentials.credentials)
         user_id = ObjectId(claims["sub"])
+        role = claims["role"]
     except (jwt.PyJWTError, ValueError, KeyError, TypeError):
         raise unauthorized from None
-    user = await database.users.find_one({"_id": user_id})
-    if user is None or not user.get("is_active", False) or user.get("role") not in {"admin", "staff"}:
-        raise unauthorized
+    if role == "farmer":
+        user = await database.farmers.find_one({"_id": user_id})
+        if user is None:
+            raise unauthorized
+    else:
+        user = await database.users.find_one({"_id": user_id})
+        if (
+            user is None
+            or not user.get("is_active", False)
+            or user.get("role") != role
+            or role not in {"admin", "staff"}
+        ):
+            raise unauthorized
     try:
         phone = normalize_indian_mobile(user["phone"])
     except (KeyError, ValueError):
@@ -53,7 +64,7 @@ async def get_current_user(
     )
 
 
-def require_roles(*roles: Literal["admin", "staff"]) -> Callable:
+def require_roles(*roles: Literal["admin", "staff", "farmer"]) -> Callable:
     async def dependency(
         user: Annotated[CurrentUser, Depends(get_current_user)],
     ) -> CurrentUser:

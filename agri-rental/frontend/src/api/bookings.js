@@ -18,6 +18,14 @@ export function createBooking(token, payload) {
   });
 }
 
+export function createFarmerBooking(token, payload) {
+  return apiRequest("/api/v1/booking-requests/me", {
+    method: "POST",
+    token,
+    body: payload,
+  });
+}
+
 export function updateBooking(token, requestId, payload) {
   return apiRequest(`/api/v1/booking-requests/${requestId}`, {
     method: "PATCH",

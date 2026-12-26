@@ -18,6 +18,7 @@ from app.modules.bookings.service import (
 
 router = APIRouter(prefix="/booking-requests", tags=["booking-requests"])
 StaffUser = Annotated[CurrentUser, Depends(require_roles("admin", "staff"))]
+FarmerUser = Annotated[CurrentUser, Depends(require_roles("farmer"))]
 
 
 @router.post("", response_model=BookingRequestResponse, status_code=status.HTTP_201_CREATED)
@@ -27,6 +28,22 @@ async def create_request(
     _: StaffUser,
 ) -> BookingRequestResponse:
     return await create_booking_request(database, payload)
+
+
+@router.post("/me", response_model=BookingRequestResponse, status_code=status.HTTP_201_CREATED)
+async def create_farmer_request(
+    payload: BookingRequestCreate,
+    database: Annotated[AsyncDatabase, Depends(get_database)],
+    user: FarmerUser,
+) -> BookingRequestResponse:
+    farmer_payload = payload.model_copy(
+        update={
+            "farmer_id": user.id,
+            "contact_name": user.name,
+            "contact_mobile": user.phone,
+        }
+    )
+    return await create_booking_request(database, farmer_payload)
 
 
 @router.get("", response_model=list[BookingRequestResponse])

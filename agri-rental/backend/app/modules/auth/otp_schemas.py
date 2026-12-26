@@ -2,6 +2,8 @@ from datetime import datetime
 
 from pydantic import BaseModel, Field, field_validator
 
+from app.modules.auth.schemas import LoginUser
+
 from app.utils.phone import normalize_indian_mobile
 
 
@@ -27,3 +29,5 @@ class OtpVerifiedResponse(BaseModel):
     verified: bool
     mobile: str
     verified_at: datetime
+    access_token: str
+    user: LoginUser

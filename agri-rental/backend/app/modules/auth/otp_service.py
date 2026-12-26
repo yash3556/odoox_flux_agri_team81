@@ -9,6 +9,7 @@ from pymongo.errors import DuplicateKeyError
 from pymongo.asynchronous.database import AsyncDatabase
 
 from app.core.config import get_settings
+from app.core.security import create_access_token
 from app.utils.phone import normalize_indian_mobile
 
 
@@ -162,4 +163,23 @@ async def verify_otp(database: AsyncDatabase, mobile: str, code: str) -> dict:
     await database.farmers.update_one(
         {"mobile": normalized_mobile}, {"$set": {"mobile_verified_at": now}}
     )
-    return {"verified": True, "mobile": normalized_mobile, "verified_at": now}
+    farmer = await database.farmers.find_one({"mobile": normalized_mobile})
+    if farmer is None:
+        raise HTTPException(
+            status_code=404,
+            detail={
+                "code": "FARMER_NOT_FOUND",
+                "message": "No farmer is registered with this mobile number.",
+            },
+        )
+    return {
+        "verified": True,
+        "mobile": normalized_mobile,
+        "verified_at": now,
+        "access_token": create_access_token(str(farmer["_id"]), "farmer"),
+        "user": {
+            "id": str(farmer["_id"]),
+            "name": farmer["name"],
+            "role": "farmer",
+        },
+    }

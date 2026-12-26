@@ -422,6 +422,20 @@ async def list_jobs(database: AsyncDatabase, status: str | None = None) -> list[
     return [_job_view(document) for document in documents]
 
 
+async def list_farmer_jobs(database: AsyncDatabase, farmer_id: str) -> list[dict]:
+    try:
+        identifier = ObjectId(farmer_id)
+    except InvalidId:
+        raise HTTPException(
+            status_code=400,
+            detail={"code": "INVALID_FARMER_ID", "message": "Farmer ID is invalid."},
+        ) from None
+    documents = await database.jobs.find({"farmer_id": identifier}).sort(
+        "scheduled_starts_at", -1
+    ).to_list(length=500)
+    return [_job_view(document) for document in documents]
+
+
 async def list_operator_jobs(
     database: AsyncDatabase, operator_id: str, day: date | None = None
 ) -> list[dict]:
