@@ -1,5 +1,6 @@
 from datetime import date, datetime, timezone
 from urllib.parse import quote
+from zoneinfo import ZoneInfo
 
 from pymongo.asynchronous.database import AsyncDatabase
 
@@ -18,12 +19,17 @@ HINDI_TEMPLATES = {
         "मशीन: {machine}; तारीख: {requested_date}। "
         "कृपया अपनी मशीन की जरूरत बताने के लिए हमें WhatsApp पर संदेश भेजें।"
     ),
+    "booking_rescheduled": (
+        "नमस्ते {name} जी, आपकी {machine} सेवा की तारीख {requested_date} से "
+        "{rescheduled_date} कर दी गई है। नया समय {start_time} से {end_time} तक है।"
+    ),
 }
 
 HINDI_MACHINE_LABELS = {
     "tractor_rotavator": "ट्रैक्टर + रोटावेटर",
     "seed_drill": "सीड ड्रिल",
     "combine_harvester": "कंबाइन हार्वेस्टर",
+    "straw_reaper": "स्ट्रॉ रीपर",
     "small_tool": "छोटे उपकरण",
 }
 
@@ -39,6 +45,12 @@ def _format_requested_date(value: date | str | None) -> str:
     return requested_date.strftime("%d/%m/%Y")
 
 
+def _format_local_time(value: datetime | None) -> str:
+    if value is None:
+        return "तय नहीं"
+    return value.astimezone(ZoneInfo("Asia/Kolkata")).strftime("%H:%M")
+
+
 async def enqueue_notification(
     database: AsyncDatabase,
     event_type: str,
@@ -48,6 +60,9 @@ async def enqueue_notification(
     related_entity_id: str,
     machine_type: str | None = None,
     requested_date: date | str | None = None,
+    rescheduled_date: date | str | None = None,
+    starts_at: datetime | None = None,
+    ends_at: datetime | None = None,
 ) -> dict:
     normalized_mobile = normalize_indian_mobile(recipient_mobile) if recipient_mobile else None
     display_name = name or "किसान"
@@ -57,6 +72,9 @@ async def enqueue_notification(
         reference=reference,
         machine=HINDI_MACHINE_LABELS.get(machine_type, "अभी नहीं बताया गया"),
         requested_date=_format_requested_date(requested_date),
+        rescheduled_date=_format_requested_date(rescheduled_date),
+        start_time=_format_local_time(starts_at),
+        end_time=_format_local_time(ends_at),
     )
     document = {
         "event_type": event_type,

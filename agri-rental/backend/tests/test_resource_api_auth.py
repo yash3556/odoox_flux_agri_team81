@@ -68,20 +68,26 @@ def test_resource_routes_require_login_and_travel_configuration_is_admin_only(
                 headers={"Authorization": f"Bearer {staff_token}"},
                 json={"travel_minutes": 25},
             )
+            staff_override = await client.post(
+                f"/api/v1/scheduling/queue/{ObjectId()}/override",
+                headers={"Authorization": f"Bearer {staff_token}"},
+                json={"reason": "Urgent booking"},
+            )
             admin_token = create_access_token(str(admin_id), "admin")
             admin_update = await client.put(
                 "/api/v1/village-travel-times/Rau/Sanwer",
                 headers={"Authorization": f"Bearer {admin_token}"},
                 json={"travel_minutes": 25},
             )
-            return anonymous, staff_update, admin_update
+            return anonymous, staff_update, staff_override, admin_update
 
     try:
-        anonymous, staff_update, admin_update = asyncio.run(make_requests())
+        anonymous, staff_update, staff_override, admin_update = asyncio.run(make_requests())
     finally:
         app.dependency_overrides.pop(get_database, None)
 
     assert anonymous.status_code == 401
     assert staff_update.status_code == 403
+    assert staff_override.status_code == 403
     assert admin_update.status_code == 200
     assert admin_update.json()["travel_minutes"] == 25

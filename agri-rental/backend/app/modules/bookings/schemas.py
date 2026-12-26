@@ -6,8 +6,11 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 from app.utils.phone import normalize_indian_mobile
 
 RequestSource = Literal["call", "whatsapp_voice_note", "missed_call", "walk_in", "sarpanch_group"]
-RentalType = Literal["tractor_rotavator", "seed_drill", "combine_harvester", "small_tool"]
+RentalType = Literal[
+    "tractor_rotavator", "seed_drill", "combine_harvester", "straw_reaper", "small_tool"
+]
 AreaUnit = Literal["acre", "bigha"]
+RateBasis = Literal["per_hour", "per_acre", "per_day", "per_job"]
 
 
 class BookingRequestCreate(BaseModel):
@@ -26,6 +29,8 @@ class BookingRequestCreate(BaseModel):
     crop: str | None = Field(default=None, max_length=100)
     group_name: str | None = Field(default=None, max_length=120)
     group_size: int | None = Field(default=None, ge=1, le=10_000)
+    agreed_rate_paise: int | None = Field(default=None, gt=0, le=100_000_000)
+    agreed_rate_basis: RateBasis | None = None
     notes: str | None = Field(default=None, max_length=2_000)
 
     @field_validator("contact_mobile")
@@ -47,6 +52,10 @@ class BookingRequestCreate(BaseModel):
     def area_unit_requires_value(self) -> "BookingRequestCreate":
         if (self.reported_area_value is None) != (self.reported_area_unit is None):
             raise ValueError("reported_area_value and reported_area_unit must be provided together.")
+        if (self.agreed_rate_paise is None) != (self.agreed_rate_basis is None):
+            raise ValueError("agreed rate amount and basis must be provided together.")
+        if self.agreed_rate_paise is not None and self.source != "sarpanch_group":
+            raise ValueError("Agreed group rates can only be set on a sarpanch group request.")
         return self
 
 
@@ -65,6 +74,8 @@ class BookingRequestUpdate(BaseModel):
     crop: str | None = Field(default=None, max_length=100)
     group_name: str | None = Field(default=None, max_length=120)
     group_size: int | None = Field(default=None, ge=1, le=10_000)
+    agreed_rate_paise: int | None = Field(default=None, gt=0, le=100_000_000)
+    agreed_rate_basis: RateBasis | None = None
     notes: str | None = Field(default=None, max_length=2_000)
 
     @field_validator("contact_mobile")
@@ -100,6 +111,8 @@ class BookingRequestResponse(BaseModel):
     crop: str | None
     group_name: str | None
     group_size: int | None
+    agreed_rate_paise: int | None = None
+    agreed_rate_basis: RateBasis | None = None
     notes: str | None
     status: Literal["needs_information", "received", "reviewed"]
     missing_information: list[str]

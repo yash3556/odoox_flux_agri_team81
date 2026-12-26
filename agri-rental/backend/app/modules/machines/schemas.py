@@ -3,7 +3,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
-MachineType = Literal["tractor", "seed_drill"]
+MachineType = Literal["tractor", "seed_drill", "combine_harvester", "straw_reaper", "small_tool"]
 
 
 class MachineCreate(BaseModel):

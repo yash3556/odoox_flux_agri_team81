@@ -6,8 +6,9 @@ farmer registration and recognition, fields with district-configured bigha
 conversion, incomplete/group booking requests, Hindi notification previews,
 phone OTP verification, private farmer documents, machine/operator records,
 operator shifts and leave, and directed village travel-time configuration.
-Reservations, calendars, rainfall tracking, billing, and payments are not
-implemented yet.
+Day-based reservations and the FCFS queue are implemented. Availability
+calendars, rainfall tracking, work logs, tool checkout, maintenance, billing,
+and payments are not implemented yet.
 
 ## Run locally
 
@@ -80,6 +81,10 @@ All data routes are under `/api/v1`.
 | `POST/GET /operators/{operator_id}/leave` | Admin/staff | Record and list timezone-aware leave intervals |
 | `GET /village-travel-times`, `GET /village-travel-times/{from}/{to}` | Admin/staff | Read configured directed travel times |
 | `PUT /village-travel-times/{from}/{to}` | Admin only | Set a directed travel time in minutes |
+| `GET /scheduling/queue?requested_date=YYYY-MM-DD` | Admin/staff | List ready requests in FCFS order |
+| `POST /scheduling/queue/{request_id}/override` | Admin only | Move a ready request forward with a required, audited reason |
+| `POST /scheduling/reservations` | Admin/staff | Reserve the required machine combination and operator as one logical allocation |
+| `GET /scheduling/reservations?day=YYYY-MM-DD` | Admin/staff | List assigned jobs for a local calendar day |
 
 Booking request statuses are intake-only (`needs_information`, `received`, or
 `reviewed`). An intake message is never a machine allocation or booking
@@ -112,3 +117,9 @@ requests link to its returned `group_booking_id`.
   configured before an allocation can rely on it. Weekly operator shifts use
   Asia/Kolkata wall-clock time; leave timestamps must include an explicit
   timezone and are stored in UTC.
+- Reservation writes use a version compare-and-swap on one MongoDB schedule
+  document. This prevents competing submissions from partially reserving a
+  machine/operator set and does not require replica-set transactions. The
+  single-document schedule is suitable for the current small fleet; archive or
+  partition completed schedule history before approaching MongoDB's document
+  size limit.

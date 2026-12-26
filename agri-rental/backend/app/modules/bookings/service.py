@@ -35,6 +35,24 @@ def _missing_information(document: dict) -> list[str]:
 
 
 async def _link_farmer_and_field(database: AsyncDatabase, document: dict) -> None:
+    has_rate = document.get("agreed_rate_paise") is not None
+    has_basis = document.get("agreed_rate_basis") is not None
+    if has_rate != has_basis:
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "code": "INCOMPLETE_GROUP_RATE",
+                "message": "Agreed group rate amount and basis must be provided together.",
+            },
+        )
+    if has_rate and document.get("source") != "sarpanch_group":
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "code": "GROUP_RATE_REQUIRES_PARENT",
+                "message": "Agreed group rates can only be set on the sarpanch group request.",
+            },
+        )
     farmer_id = document.get("farmer_id")
     contact_mobile = document.get("contact_mobile")
     farmer_oid = None

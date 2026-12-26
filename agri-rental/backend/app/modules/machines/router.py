@@ -25,7 +25,10 @@ async def add_machine(
 async def get_machines(
     database: Annotated[AsyncDatabase, Depends(get_database)],
     _: StaffUser,
-    machine_type: str | None = Query(default=None, pattern="^(tractor|seed_drill)$"),
+    machine_type: str | None = Query(
+        default=None,
+        pattern="^(tractor|seed_drill|combine_harvester|straw_reaper|small_tool)$",
+    ),
     is_active: bool | None = None,
 ) -> list[MachineResponse]:
     return await list_machines(database, machine_type, is_active)

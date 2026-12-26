@@ -6,7 +6,9 @@ from pydantic import BaseModel
 
 class OutboxNotification(BaseModel):
     id: str
-    event_type: Literal["registration", "request_received", "missed_call"]
+    event_type: Literal[
+        "registration", "request_received", "missed_call", "booking_rescheduled"
+    ]
     recipient_mobile: str | None
     language: Literal["hi"]
     channel: Literal["whatsapp_click_to_chat"]

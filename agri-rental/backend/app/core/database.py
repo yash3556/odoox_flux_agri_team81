@@ -80,6 +80,15 @@ async def create_indexes(database: AsyncDatabase) -> None:
         unique=True,
         name="village_travel_pair_unique",
     )
+    await database.rainfall_records.create_index(
+        [("village_key", ASCENDING), ("day", ASCENDING)],
+        unique=True,
+        name="rainfall_village_day_unique",
+    )
+    await database.rainfall_records.create_index(
+        [("day", ASCENDING), ("village_key", ASCENDING)],
+        name="rainfall_day_village",
+    )
 
 
 def serialize_document(document: dict[str, Any]) -> dict[str, Any]:
