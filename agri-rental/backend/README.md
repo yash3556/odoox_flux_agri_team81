@@ -85,6 +85,13 @@ All data routes are under `/api/v1`.
 | `POST /scheduling/queue/{request_id}/override` | Admin only | Move a ready request forward with a required, audited reason |
 | `POST /scheduling/reservations` | Admin/staff | Reserve the required machine combination and operator as one logical allocation |
 | `GET /scheduling/reservations?day=YYYY-MM-DD` | Admin/staff | List assigned jobs for a local calendar day |
+| `POST /jobs` | Admin/staff | Create an operator job from a scheduled reservation |
+| `GET /jobs`, `GET /jobs/operator/{operator_id}?day=YYYY-MM-DD` | Admin/staff | List all jobs or an operator's dashboard |
+| `PATCH /jobs/{job_id}/start`, `PATCH /jobs/{job_id}/readings` | Admin/staff | Record the start hour meter, end hour meter, and actual area |
+| `POST /jobs/{job_id}/completion-photo`, `GET /jobs/{job_id}/completion-photo` | Admin/staff | Upload and privately retrieve a JPG/PNG completion photo |
+| `PATCH /jobs/{job_id}/farmer-confirmation`, `POST /jobs/{job_id}/complete` | Admin/staff | Record farmer confirmation and generate the bill |
+| `GET /billing/bills`, `GET /billing/bills/{bill_id}` | Admin/staff | Read automatically generated bills |
+| `POST /fuel/refills`, `GET /fuel/refills` | Admin/staff | Record and list diesel refills against machines and jobs |
 
 Booking request statuses are intake-only (`needs_information`, `received`, or
 `reviewed`). An intake message is never a machine allocation or booking
@@ -104,6 +111,14 @@ requests link to its returned `group_booking_id`.
   not by the client filename or declared MIME type. Files are stored under the
   configured private upload directory and are only served by an authenticated
   staff route.
+- Job completion photos are limited to 5 MiB and accepted only by JPG/PNG
+  signatures. A job requires start/end hour meters, actual area, a completion
+  photo, and farmer confirmation before an automatic bill is generated.
+- Billing uses the reservation's snapped rate. Hour-meter jobs are billed by
+  elapsed hours; acre-based jobs are billed by actual recorded acres. The
+  current implementation creates due bills but does not implement payments.
+- Diesel refill records can be linked to both a machine and a job. A linked job
+  must contain the selected machine.
 - No full Aadhaar-number field exists. If Aadhaar is used as identity proof,
   upload a masked copy. Masking is a staff review responsibility; automatic
   OCR/redaction is not implemented.

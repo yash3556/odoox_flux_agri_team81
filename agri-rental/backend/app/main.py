@@ -9,10 +9,13 @@ from app.core.config import Settings, get_settings
 from app.core.database import create_indexes
 from app.core.security import hash_password
 from app.modules.auth.router import router as auth_router
+from app.modules.billing.router import router as billing_router
 from app.modules.bookings.router import router as bookings_router
 from app.modules.documents.router import router as documents_router
 from app.modules.fields.router import router as fields_router
 from app.modules.farmers.router import router as farmers_router
+from app.modules.fuel.router import router as fuel_router
+from app.modules.jobs.router import router as jobs_router
 from app.modules.notifications.router import router as notifications_router
 from app.modules.machines.router import router as machines_router
 from app.modules.operators.router import router as operators_router
@@ -70,6 +73,9 @@ app.include_router(auth_router, prefix=get_settings().api_v1_prefix)
 app.include_router(farmers_router, prefix=get_settings().api_v1_prefix)
 app.include_router(fields_router, prefix=get_settings().api_v1_prefix)
 app.include_router(bookings_router, prefix=get_settings().api_v1_prefix)
+app.include_router(jobs_router, prefix=get_settings().api_v1_prefix)
+app.include_router(billing_router, prefix=get_settings().api_v1_prefix)
+app.include_router(fuel_router, prefix=get_settings().api_v1_prefix)
 app.include_router(notifications_router, prefix=get_settings().api_v1_prefix)
 app.include_router(documents_router, prefix=get_settings().api_v1_prefix)
 app.include_router(machines_router, prefix=get_settings().api_v1_prefix)

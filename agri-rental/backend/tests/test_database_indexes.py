@@ -27,6 +27,10 @@ class FakeDatabase:
             "operators",
             "operator_leaves",
             "village_travel_times",
+            "rainfall_records",
+            "jobs",
+            "bills",
+            "fuel_refills",
         ):
             setattr(self, collection_name, IndexCollection())
 
@@ -63,4 +67,16 @@ def test_startup_creates_unique_and_lookup_indexes() -> None:
         options.get("unique") is True
         and options["name"] == "village_travel_pair_unique"
         for _, options in database.village_travel_times.created
+    )
+    assert any(
+        options.get("unique") is True and options["name"] == "jobs_reservation_unique"
+        for _, options in database.jobs.created
+    )
+    assert any(
+        options.get("unique") is True and options["name"] == "bills_job_unique"
+        for _, options in database.bills.created
+    )
+    assert any(
+        options["name"] == "fuel_machine_refilled"
+        for _, options in database.fuel_refills.created
     )

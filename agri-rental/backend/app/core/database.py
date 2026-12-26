@@ -89,6 +89,34 @@ async def create_indexes(database: AsyncDatabase) -> None:
         [("day", ASCENDING), ("village_key", ASCENDING)],
         name="rainfall_day_village",
     )
+    await database.jobs.create_index(
+        [("reservation_id", ASCENDING)],
+        unique=True,
+        name="jobs_reservation_unique",
+    )
+    await database.jobs.create_index(
+        [("operator_id", ASCENDING), ("status", ASCENDING)],
+        name="jobs_operator_status",
+    )
+    await database.jobs.create_index(
+        [("scheduled_starts_at", ASCENDING)],
+        name="jobs_scheduled_start",
+    )
+    await database.bills.create_index(
+        [("job_id", ASCENDING)], unique=True, name="bills_job_unique"
+    )
+    await database.bills.create_index(
+        [("farmer_id", ASCENDING), ("created_at", -1)],
+        name="bills_farmer_created",
+    )
+    await database.fuel_refills.create_index(
+        [("machine_id", ASCENDING), ("refilled_at", -1)],
+        name="fuel_machine_refilled",
+    )
+    await database.fuel_refills.create_index(
+        [("job_id", ASCENDING), ("refilled_at", -1)],
+        name="fuel_job_refilled",
+    )
 
 
 def serialize_document(document: dict[str, Any]) -> dict[str, Any]:

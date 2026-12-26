@@ -25,11 +25,16 @@ class Documents:
     def __init__(self, documents: list[dict] | None = None) -> None:
         self.documents = documents or []
 
-    async def find_one(self, query: dict) -> dict | None:
+    async def find_one(self, query: dict, projection: dict | None = None) -> dict | None:
         for document in self.documents:
             if all(document.get(key) == value for key, value in query.items()):
                 return document
         return None
+
+    async def insert_one(self, document: dict):
+        stored = {**document, "_id": ObjectId()}
+        self.documents.append(stored)
+        return type("InsertResult", (), {"inserted_id": stored["_id"]})()
 
     def find(self, query: dict) -> Cursor:
         result = []
@@ -161,6 +166,10 @@ class SchedulingDatabase:
         self.schedule_state = AtomicScheduleState()
         self.rainfall_records = RainfallRecords()
         self.notification_outbox = Outbox()
+        self.jobs = Documents()
+        self.bills = Documents()
+        self.fuel_refills = Documents()
+        self.farmers = Documents()
 
 
 def add_booking(
@@ -170,13 +179,14 @@ def add_booking(
     village: str = "Rau",
     rental_type: str = "seed_drill",
     group_booking_id: ObjectId | None = None,
+    farmer_id: ObjectId | None = None,
 ) -> ObjectId:
     identifier = ObjectId()
     database.booking_requests.documents.append(
         {
             "_id": identifier,
             "source": "call",
-            "farmer_id": None,
+            "farmer_id": farmer_id,
             "field_id": None,
             "group_booking_id": group_booking_id,
             "contact_name": "Farmer",

@@ -1,9 +1,10 @@
 import asyncio
+from pathlib import Path
 
 import pytest
 from pydantic import SecretStr, ValidationError
 
-from app.core.config import Settings
+from app.core.config import BACKEND_ENV_FILE, Settings
 from app.main import bootstrap_staff_users
 
 
@@ -49,3 +50,8 @@ def test_empty_staff_env_lines_do_not_create_or_block_bootstrap(tmp_path, monkey
     asyncio.run(bootstrap_staff_users(database, settings))
 
     assert not database.users.upserts
+
+
+def test_default_env_file_is_backend_env() -> None:
+    assert BACKEND_ENV_FILE == Path(__file__).resolve().parents[1] / ".env"
+    assert Settings.model_config["env_file"] == BACKEND_ENV_FILE
