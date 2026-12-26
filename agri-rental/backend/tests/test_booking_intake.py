@@ -128,7 +128,13 @@ def test_contact_mobile_links_returning_farmer_and_prefills_profile() -> None:
     assert database.booking_requests.documents[0]["requested_date"] == "2027-06-10"
 
 
-def test_booking_request_uses_crop_from_the_selected_field() -> None:
+@pytest.mark.parametrize(
+    ("provided_crop", "expected_crop"),
+    [("wheat", "wheat"), (None, "soybean")],
+)
+def test_booking_keeps_provided_crop_or_uses_field_crop(
+    provided_crop: str | None, expected_crop: str
+) -> None:
     database = FakeDatabase()
     farmer_id = ObjectId()
     field_id = ObjectId()
@@ -152,17 +158,17 @@ def test_booking_request_uses_crop_from_the_selected_field() -> None:
                 source="call",
                 farmer_id=str(farmer_id),
                 field_id=str(field_id),
-                crop="wheat",
+                crop=provided_crop,
                 rental_type="seed_drill",
                 requested_date=date(2027, 6, 10),
             ),
         )
     )
 
-    assert request["crop"] == "soybean"
+    assert request["crop"] == expected_crop
     notification = database.notification_outbox.documents[-1]
     assert "सीड ड्रिल" in notification["message"]
-    assert "2027-06-10" in notification["message"]
+    assert "10/06/2027" in notification["message"]
 
 
 def test_group_request_is_saved_without_confirming_machine_or_booking() -> None:

@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from urllib.parse import quote
 
 from pymongo.asynchronous.database import AsyncDatabase
@@ -32,6 +32,13 @@ def _whatsapp_link(mobile: str, message: str) -> str:
     return f"https://wa.me/91{mobile}?text={quote(message, safe='')}"
 
 
+def _format_requested_date(value: date | str | None) -> str:
+    if value is None:
+        return "अभी तय नहीं"
+    requested_date = date.fromisoformat(value) if isinstance(value, str) else value
+    return requested_date.strftime("%d/%m/%Y")
+
+
 async def enqueue_notification(
     database: AsyncDatabase,
     event_type: str,
@@ -40,7 +47,7 @@ async def enqueue_notification(
     related_entity_type: str,
     related_entity_id: str,
     machine_type: str | None = None,
-    requested_date: str | None = None,
+    requested_date: date | str | None = None,
 ) -> dict:
     normalized_mobile = normalize_indian_mobile(recipient_mobile) if recipient_mobile else None
     display_name = name or "किसान"
@@ -49,7 +56,7 @@ async def enqueue_notification(
         name=display_name,
         reference=reference,
         machine=HINDI_MACHINE_LABELS.get(machine_type, "अभी नहीं बताया गया"),
-        requested_date=requested_date or "अभी तय नहीं",
+        requested_date=_format_requested_date(requested_date),
     )
     document = {
         "event_type": event_type,

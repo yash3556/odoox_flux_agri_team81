@@ -89,7 +89,8 @@ async def _link_farmer_and_field(database: AsyncDatabase, document: dict) -> Non
                 status_code=422,
                 detail={"code": "FIELD_FARMER_MISMATCH", "message": "The field does not belong to this farmer."},
             )
-        document["crop"] = field["crop"]
+        if document.get("crop") is None:
+            document["crop"] = field["crop"]
     group_booking_id = document.get("group_booking_id")
     if group_booking_id:
         if document.get("source") == "sarpanch_group":

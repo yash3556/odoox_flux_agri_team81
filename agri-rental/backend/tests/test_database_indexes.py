@@ -23,6 +23,10 @@ class FakeDatabase:
             "otp_challenges",
             "otp_rate_limits",
             "documents",
+            "machines",
+            "operators",
+            "operator_leaves",
+            "village_travel_times",
         ):
             setattr(self, collection_name, IndexCollection())
 
@@ -46,4 +50,17 @@ def test_startup_creates_unique_and_lookup_indexes() -> None:
     assert any(
         options["name"] == "documents_review_queue"
         for _, options in database.documents.created
+    )
+    assert any(
+        options.get("unique") is True and options["name"] == "machines_code_unique"
+        for _, options in database.machines.created
+    )
+    assert any(
+        options.get("unique") is True and options["name"] == "operators_code_unique"
+        for _, options in database.operators.created
+    )
+    assert any(
+        options.get("unique") is True
+        and options["name"] == "village_travel_pair_unique"
+        for _, options in database.village_travel_times.created
     )

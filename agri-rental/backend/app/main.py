@@ -14,6 +14,9 @@ from app.modules.documents.router import router as documents_router
 from app.modules.fields.router import router as fields_router
 from app.modules.farmers.router import router as farmers_router
 from app.modules.notifications.router import router as notifications_router
+from app.modules.machines.router import router as machines_router
+from app.modules.operators.router import router as operators_router
+from app.modules.scheduling.router import router as scheduling_router
 from app.utils.phone import normalize_indian_mobile
 
 
@@ -68,6 +71,9 @@ app.include_router(fields_router, prefix=get_settings().api_v1_prefix)
 app.include_router(bookings_router, prefix=get_settings().api_v1_prefix)
 app.include_router(notifications_router, prefix=get_settings().api_v1_prefix)
 app.include_router(documents_router, prefix=get_settings().api_v1_prefix)
+app.include_router(machines_router, prefix=get_settings().api_v1_prefix)
+app.include_router(operators_router, prefix=get_settings().api_v1_prefix)
+app.include_router(scheduling_router, prefix=get_settings().api_v1_prefix)
 
 
 @app.get("/health", tags=["health"])

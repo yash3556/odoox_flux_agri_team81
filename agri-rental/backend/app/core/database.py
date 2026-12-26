@@ -57,6 +57,29 @@ async def create_indexes(database: AsyncDatabase) -> None:
     await database.documents.create_index(
         [("status", ASCENDING), ("uploaded_at", -1)], name="documents_review_queue"
     )
+    await database.machines.create_index(
+        [("code", ASCENDING)], unique=True, name="machines_code_unique"
+    )
+    await database.machines.create_index(
+        [("machine_type", ASCENDING), ("is_active", ASCENDING)],
+        name="machines_type_active",
+    )
+    await database.operators.create_index(
+        [("employee_code", ASCENDING)], unique=True, name="operators_code_unique"
+    )
+    await database.operators.create_index(
+        [("is_active", ASCENDING), ("employee_code", ASCENDING)],
+        name="operators_active_code",
+    )
+    await database.operator_leaves.create_index(
+        [("operator_id", ASCENDING), ("starts_at", ASCENDING)],
+        name="operator_leaves_calendar",
+    )
+    await database.village_travel_times.create_index(
+        [("from_key", ASCENDING), ("to_key", ASCENDING)],
+        unique=True,
+        name="village_travel_pair_unique",
+    )
 
 
 def serialize_document(document: dict[str, Any]) -> dict[str, Any]:

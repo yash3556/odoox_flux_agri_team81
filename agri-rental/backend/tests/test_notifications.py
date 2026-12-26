@@ -79,7 +79,7 @@ def test_request_preview_includes_machine_and_requested_date() -> None:
     )
 
     assert "सीड ड्रिल" in notification["message"]
-    assert "2027-06-10" in notification["message"]
+    assert "10/06/2027" in notification["message"]
     assert "पक्का न मानें" in notification["message"]
 
 

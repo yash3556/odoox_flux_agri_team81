@@ -1,11 +1,13 @@
 # Dharti Agri Rentals backend
 
-This backend implements the **Calls before the monsoon** intake workflow only:
-staff authentication, farmer registration and recognition, fields with
-district-configured bigha conversion, incomplete/group booking requests, Hindi
-notification previews, phone OTP verification, and private farmer documents.
-Scheduling, machine allocation, billing, and payments are intentionally not
-implemented.
+This backend implements the **Calls before the monsoon** intake workflow and
+the initial **After the 100 mm rain** resource setup: staff authentication,
+farmer registration and recognition, fields with district-configured bigha
+conversion, incomplete/group booking requests, Hindi notification previews,
+phone OTP verification, private farmer documents, machine/operator records,
+operator shifts and leave, and directed village travel-time configuration.
+Reservations, calendars, rainfall tracking, billing, and payments are not
+implemented yet.
 
 ## Run locally
 
@@ -72,6 +74,12 @@ All data routes are under `/api/v1`.
 | `POST /documents/farmers/{farmer_id}` | Admin/staff | Upload a land record or identity proof |
 | `GET /documents`, `GET /documents/{document_id}/content` | Admin/staff | List and privately retrieve uploaded documents |
 | `PATCH /documents/{document_id}/review` | Admin/staff | Approve or reject a pending document |
+| `POST/GET /machines`, `PATCH /machines/{machine_id}` | Admin/staff | Register and maintain tractors and seed drills |
+| `POST/GET /operators`, `PATCH /operators/{operator_id}` | Admin/staff | Register and maintain operators |
+| `PUT /operators/{operator_id}/shifts` | Admin/staff | Replace the weekly local-time shift schedule |
+| `POST/GET /operators/{operator_id}/leave` | Admin/staff | Record and list timezone-aware leave intervals |
+| `GET /village-travel-times`, `GET /village-travel-times/{from}/{to}` | Admin/staff | Read configured directed travel times |
+| `PUT /village-travel-times/{from}/{to}` | Admin only | Set a directed travel time in minutes |
 
 Booking request statuses are intake-only (`needs_information`, `received`, or
 `reviewed`). An intake message is never a machine allocation or booking
@@ -81,7 +89,8 @@ requests link to its returned `group_booking_id`.
 ## Operational/security notes
 
 - The notification outbox creates Hindi previews and `wa.me` links only. It
-  does not send WhatsApp messages or mark them delivered.
+  displays request dates as `DD/MM/YYYY`, does not send WhatsApp messages, and
+  does not mark them delivered.
 - Demo OTPs are printed to the backend console. The API response and database
   contain no plaintext OTP. Limits are five minutes, five verification
   attempts, a 60-second resend cooldown, and five sends per rolling hour per
@@ -98,3 +107,8 @@ requests link to its returned `group_booking_id`.
 - MongoDB stores timestamps as UTC. The client is configured with timezone-aware
   reads. The demo upload directory is local disk; production should use private
   object storage and a retention policy.
+- Same-village travel is implicitly zero minutes and cannot be configured.
+  Distinct village travel times are directed; an unknown direction must be
+  configured before an allocation can rely on it. Weekly operator shifts use
+  Asia/Kolkata wall-clock time; leave timestamps must include an explicit
+  timezone and are stored in UTC.
