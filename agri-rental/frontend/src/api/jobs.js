@@ -8,14 +8,24 @@ export function createJob(token, reservationId) {
   });
 }
 
-export function getJobs(token, status) {
-  const query = status ? `?status=${encodeURIComponent(status)}` : "";
+export function getJobs(token, status = "", day = "") {
+  const params = new URLSearchParams();
+  if (status) params.set("status", status);
+  if (day) params.set("day", day);
+  const query = params.size ? `?${params}` : "";
   return apiRequest(`/api/v1/jobs${query}`, { token });
 }
 
-export function getOperatorJobs(token, operatorId, day) {
-  const query = day ? `?day=${day}` : "";
+export function getOperatorJobs(token, operatorId, day = "") {
+  const query = day ? `?day=${encodeURIComponent(day)}` : "";
   return apiRequest(`/api/v1/jobs/operator/${operatorId}${query}`, { token });
+}
+
+export function acceptJob(token, jobId) {
+  return apiRequest(`/api/v1/jobs/${jobId}/accept`, {
+    method: "PATCH",
+    token,
+  });
 }
 
 export function startJob(token, jobId, startHourMeter) {
@@ -41,6 +51,14 @@ export function uploadCompletionPhoto(token, jobId, file) {
     method: "POST",
     token,
     body: form,
+  });
+}
+
+export function reportJobDelay(token, jobId, payload) {
+  return apiRequest(`/api/v1/jobs/${jobId}/delay`, {
+    method: "PATCH",
+    token,
+    body: payload,
   });
 }
 

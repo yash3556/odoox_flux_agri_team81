@@ -1,0 +1,206 @@
+.farmer-field-toolbar {
+  display: grid;
+  grid-template-columns: minmax(250px, 1fr) auto auto;
+  gap: 12px;
+  border: 1px solid #dfe8e2;
+  border-radius: 16px;
+  padding: 14px;
+  background: #fff;
+}
+
+.farmer-field-toolbar label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #cbd8d1;
+  border-radius: 10px;
+  padding: 0 12px;
+  color: #66756d;
+}
+
+.farmer-field-toolbar input,
+.farmer-field-toolbar select {
+  border: 0;
+  padding: 10px 12px;
+  background: #fff;
+  color: #183229;
+}
+
+.farmer-field-toolbar input {
+  width: 100%;
+  outline: none;
+}
+
+.farmer-field-toolbar select {
+  border: 1px solid #cbd8d1;
+  border-radius: 10px;
+}
+
+.farmer-form-modal {
+  padding: clamp(20px, 3vw, 30px);
+}
+
+.farmer-form-modal__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.farmer-form-modal__header h2 {
+  margin: 5px 0 0;
+  font-size: 1.45rem;
+}
+
+.farmer-form-modal__header button {
+  border: 0;
+  background: transparent;
+  color: #66756d;
+  font-size: 1.8rem;
+  cursor: pointer;
+}
+
+.farmer-field-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.farmer-field-card {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  overflow: hidden;
+  border: 1px solid #dfe8e2;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(20,83,45,.06);
+}
+
+.farmer-field-card__visual {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #fff;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(255,255,255,.18), transparent 34%),
+    #15803d;
+}
+
+.farmer-field-card__visual span {
+  font-size: .78rem;
+  font-weight: 850;
+}
+
+.farmer-field-card__content {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+}
+
+.farmer-field-card__content > div:first-child > span {
+  color: #15803d;
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.farmer-field-card__content h2 {
+  margin: 4px 0 0;
+  font-size: 1.25rem;
+}
+
+.farmer-field-card dl {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+}
+
+.farmer-field-card dl > div {
+  display: grid;
+  grid-template-columns: 18px 48px 1fr;
+  align-items: center;
+  gap: 6px;
+  color: #66756d;
+  font-size: .76rem;
+}
+
+.farmer-field-card dl svg {
+  color: #15803d;
+}
+
+.farmer-field-card dt {
+  font-size: .68rem;
+}
+
+.farmer-field-card dd {
+  margin: 0;
+  color: #183229;
+  font-weight: 700;
+}
+
+.farmer-field-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-top: 1px solid #edf1ee;
+  padding-top: 13px;
+}
+
+.farmer-field-card__actions a,
+.farmer-field-card__actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  background: transparent;
+  color: #15803d;
+  font-size: .76rem;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.farmer-field-card__actions button.danger {
+  color: #b42318;
+}
+
+.farmer-empty-panel {
+  display: grid;
+  justify-items: center;
+  padding: 50px 20px;
+  text-align: center;
+}
+
+.farmer-empty-panel > span {
+  display: grid;
+  width: 60px;
+  height: 60px;
+  place-items: center;
+  border-radius: 50%;
+  color: #15803d;
+  background: #e6f4ea;
+}
+
+.farmer-empty-panel h2 {
+  margin: 14px 0 6px;
+}
+
+.farmer-empty-panel p {
+  margin: 0 0 18px;
+  color: #66756d;
+}
+
+.farmer-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  color: #15803d;
+  font-weight: 800;
+  text-decoration: none;
+}
+

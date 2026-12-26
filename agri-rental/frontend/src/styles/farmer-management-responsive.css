@@ -1,0 +1,64 @@
+@media (max-width: 900px) {
+  .farmer-profile-layout,
+  .farmer-field-card-grid,
+  .farmer-field-details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .farmer-detail-card--wide {
+    grid-column: auto;
+  }
+
+  .farmer-field-toolbar {
+    grid-template-columns: 1fr;
+  }
+
+  .farmer-field-card {
+    grid-template-columns: 100px 1fr;
+  }
+}
+
+@media (max-width: 620px) {
+  .farmer-page-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .farmer-profile-details,
+  .farmer-form-grid,
+  .farmer-detail-list,
+  .farmer-detail-card--hero dl {
+    grid-template-columns: 1fr;
+  }
+
+  .farmer-form-field--wide,
+  .farmer-profile-details--wide {
+    grid-column: auto;
+  }
+
+  .farmer-field-card {
+    grid-template-columns: 1fr;
+  }
+
+  .farmer-field-card__visual {
+    min-height: 110px;
+  }
+
+  .farmer-detail-card--hero {
+    grid-template-columns: 1fr;
+  }
+
+  .farmer-detail-card--hero > div {
+    min-height: 160px;
+  }
+
+  .farmer-form-actions {
+    align-items: stretch;
+    flex-direction: column-reverse;
+  }
+
+  .farmer-toast {
+    right: 12px;
+    left: 12px;
+  }
+}

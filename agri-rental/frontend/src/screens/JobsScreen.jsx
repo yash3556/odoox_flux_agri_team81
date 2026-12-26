@@ -1,84 +1,76 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 
-import {
-  getJobs,
-  getOperatorJobs,
-  listOperators,
-} from "../api";
+import { getJobs, getOperatorJobs, listOperators } from "../api";
 import { useAuth } from "../auth/AuthContext";
-import { localToday } from "../utils/date";
-import { Button, Card, ErrorBanner, LoadingState, PageHeader } from "../components/ui";
+import { Button, Card, EmptyState, ErrorBanner, LoadingState, PageHeader } from "../components/ui";
 import { Input, Select } from "../components/forms";
 import CreateJobForm from "../components/jobs/CreateJobForm";
 import JobCard from "../components/jobs/JobCard";
 
 export default function JobsScreen() {
-  const { token } = useAuth();
+  const { token, user } = useAuth();
+  const { t } = useTranslation();
   const [operators, setOperators] = useState([]);
   const [operatorId, setOperatorId] = useState("");
-  const [day, setDay] = useState(localToday);
+  const [day, setDay] = useState("");
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [refreshKey, setRefreshKey] = useState(0);
 
-  async function load() {
+  async function load(nextOp = operatorId, nextDay = day) {
     setLoading(true);
     setError("");
     try {
       const [operatorData, jobData] = await Promise.all([
         listOperators(token),
-        operatorId
-          ? getOperatorJobs(token, operatorId, day)
-          : getJobs(token),
+        nextOp ? getOperatorJobs(token, nextOp, nextDay) : getJobs(token, "", nextDay),
       ]);
       setOperators(operatorData);
       setJobs(jobData);
-    } catch (requestError) {
-      setError(requestError.message);
-    } finally {
-      setLoading(false);
-    }
+    } catch (requestError) { setError(requestError.message); }
+    finally { setLoading(false); }
   }
 
-  useEffect(() => {
-    load();
-  }, [token]);
+  useEffect(() => { load(operatorId, day); }, [token, operatorId, day]);
 
   function updateJob(updated) {
-    setJobs((current) =>
-      current.map((job) => (job.id === updated.id ? updated : job)),
-    );
+    setJobs((current) => current.map((job) => (job.id === updated.id ? updated : job)));
   }
+
+  const selectedOperator = operators.find((o) => o.id === operatorId);
 
   return (
     <>
-      <PageHeader
-        eyebrow="Scenario 3"
-        title="Operator job workflow"
-        description="Staff/admin job operations are shown; operator login and ownership are not available."
-      />
+      <PageHeader eyebrow={t("screens.jobsEyebrow")} title={t("screens.jobsTitle")} description={t("screens.jobsSub")} />
       <ErrorBanner message={error} />
       <Card>
-        <h2>Staff/admin operator filter</h2>
-        <p>This is a management filter, not an authentication mechanism.</p>
-        <div className="inline-controls">
-          <Select
-            label="Operator"
-            value={operatorId}
-            onChange={(event) => setOperatorId(event.target.value)}
-            options={[["", "All jobs"], ...operators.map((item) => [item.id, item.name])]}
-          />
-          <Input label="Day" type="date" value={day} onChange={(event) => setDay(event.target.value)} />
-          <Button onClick={load}>Load jobs</Button>
+        <h2>{t("jobs.filterJobs")}</h2>
+        <div className="inline-controls" style={{ flexWrap: "wrap", alignItems: "end" }}>
+          <Select label={t("common.operator")} value={operatorId} onChange={(e) => setOperatorId(e.target.value)} options={[["", t("jobs.allJobs")], ...operators.map((item) => [item.id, `${item.employee_code} · ${item.name}`])]} />
+          <Input label={t("jobs.dateOptional")} type="date" value={day} onChange={(e) => setDay(e.target.value)} />
+          {day && <button type="button" className="link-button" onClick={() => setDay("")}>{t("common.clearDate")}</button>}
+          <Button onClick={() => load(operatorId, day)}>{t("common.refresh")}</Button>
         </div>
       </Card>
 
-      <CreateJobForm token={token} onSaved={load} />
+      <CreateJobForm token={token} onSaved={() => { setRefreshKey((k) => k + 1); load(operatorId, day); }} refreshKey={refreshKey} />
 
       {loading ? <LoadingState /> : jobs.length === 0 ? (
-        <Card><p>No jobs returned for this selection.</p></Card>
+        <Card>
+          <EmptyState
+            title={t("jobs.noJobsFound")}
+            description={selectedOperator || day ? `${selectedOperator ? selectedOperator.name : t("jobs.allJobs")}${day ? ` · ${day}` : ""}` : t("jobs.noJobsYet")}
+            action={(selectedOperator || day) && (
+              <button type="button" className="link-button" onClick={() => { setOperatorId(""); setDay(""); }}>
+                {t("jobs.showAllDates")}
+              </button>
+            )}
+          />
+        </Card>
       ) : jobs.map((job) => (
-        <JobCard key={job.id} job={job} token={token} onUpdated={updateJob} />
+        <JobCard key={job.id} job={job} token={token} userRole={user?.role} onUpdated={updateJob} />
       ))}
     </>
   );

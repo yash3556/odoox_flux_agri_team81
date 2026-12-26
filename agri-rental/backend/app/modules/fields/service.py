@@ -7,19 +7,9 @@ from bson.errors import InvalidId
 from fastapi import HTTPException, status
 from pymongo.asynchronous.database import AsyncDatabase
 
-from app.core.database import serialize_document
+
 from app.modules.fields.schemas import DistrictConversionUpdate, FieldCreate
-
-
-def _decimal_float(document: dict, *keys: str) -> dict:
-    result = serialize_document(document)
-    if "farmer_id" in result:
-        result["farmer_id"] = str(result["farmer_id"])
-    for key in keys:
-        value = result.get(key)
-        if isinstance(value, Decimal128):
-            result[key] = float(value.to_decimal())
-    return result
+from app.modules.fields.field_management import _decimal_float
 
 
 async def set_district_conversion(
@@ -107,13 +97,20 @@ async def create_field(database: AsyncDatabase, farmer_id: str, payload: FieldCr
     document = {
         "farmer_id": farmer_oid,
         "name": payload.name.strip(),
-        "village": farmer["village"],
-        "district": farmer["district"],
+        "village": payload.village or farmer["village"],
+        "district": payload.district or farmer["district"],
         "area_value": Decimal128(str(area_value)),
         "area_unit": payload.area_unit,
         "conversion_acres_per_unit": Decimal128(str(factor)),
         "area_acres": Decimal128(str(area_acres)),
         "crop": payload.crop.strip(),
+        "soil_type": payload.soil_type,
+        "state": payload.state or farmer.get("state"),
+        "address": payload.address,
+        "irrigation_type": payload.irrigation_type,
+        "notes": payload.notes,
+        "latitude": payload.latitude,
+        "longitude": payload.longitude,
         "created_at": datetime.now(timezone.utc),
     }
     result = await database.fields.insert_one(document)

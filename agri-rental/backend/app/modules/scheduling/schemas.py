@@ -102,6 +102,7 @@ class ReservationResponse(BaseModel):
     rate_source: str
     status: str
     rainfall_flags: list[RainfallFlag] = Field(default_factory=list)
+    has_job: bool = False
 
 
 class ManualRescheduleCreate(ReservationCreate):
@@ -161,6 +162,8 @@ class MachineCalendar(BaseModel):
     code: str
     name: str
     machine_type: str
+    availability_status: str = "available"
+    unavailable_reason: str | None = None
     available_windows: list[AvailableWindow]
     reservations: list[CalendarReservation]
 
@@ -169,8 +172,10 @@ class OperatorCalendar(BaseModel):
     id: str
     employee_code: str
     name: str
+    unavailable_reason: str | None = None
     available_windows: list[AvailableWindow]
     reservations: list[CalendarReservation]
+    leaves: list[dict] = Field(default_factory=list)
 
 
 class DayCalendar(BaseModel):

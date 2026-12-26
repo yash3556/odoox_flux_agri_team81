@@ -90,7 +90,13 @@ async def create_job(database: AsyncDatabase, payload: JobCreate) -> dict:
     )
     existing = await database.jobs.find_one({"reservation_id": reservation_id})
     if existing is not None:
-        return _job_view(existing)
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "code": "JOB_ALREADY_EXISTS",
+                "message": "A job already exists for this reservation.",
+            },
+        )
 
     reservation = await _reservation_for_job(database, reservation_id)
     request = await database.booking_requests.find_one(
@@ -158,14 +164,14 @@ async def create_job(database: AsyncDatabase, payload: JobCreate) -> dict:
 
 async def start_job(database: AsyncDatabase, job_id: str, payload: JobStart) -> dict:
     document = await _require_job(database, job_id)
-    if document["status"] != "scheduled":
+    if document["status"] not in {"scheduled", "assigned", "accepted"}:
         raise HTTPException(
             status_code=409,
-            detail={"code": "JOB_NOT_STARTABLE", "message": "Only scheduled jobs can be started."},
+            detail={"code": "JOB_NOT_STARTABLE", "message": "Only scheduled, assigned, or accepted jobs can be started."},
         )
     now = datetime.now(timezone.utc)
     result = await database.jobs.update_one(
-        {"_id": document["_id"], "status": "scheduled"},
+        {"_id": document["_id"], "status": document["status"]},
         {
             "$set": {
                 "status": "in_progress",
@@ -414,11 +420,21 @@ async def get_job(database: AsyncDatabase, job_id: str) -> dict:
     return _job_view(await _require_job(database, job_id))
 
 
-async def list_jobs(database: AsyncDatabase, status: str | None = None) -> list[dict]:
+async def list_jobs(
+    database: AsyncDatabase,
+    status: str | None = None,
+    day: date | None = None,
+) -> list[dict]:
     query = {} if status is None else {"status": status}
     documents = await database.jobs.find(query).sort("scheduled_starts_at", 1).to_list(
         length=500
     )
+    if day is not None:
+        documents = [
+            document
+            for document in documents
+            if document["scheduled_starts_at"].astimezone(LOCAL_ZONE).date() == day
+        ]
     return [_job_view(document) for document in documents]
 
 

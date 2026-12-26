@@ -1,0 +1,94 @@
+.farmer-management-page {
+  display: grid;
+  gap: 22px;
+  max-width: 1180px;
+  margin-inline: auto;
+  color: #183229;
+}
+
+.farmer-page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  border: 1px solid #dfe8e2;
+  border-radius: 22px;
+  padding: clamp(24px, 4vw, 38px);
+  background:
+    radial-gradient(circle at 92% 20%, rgba(21,128,61,.12), transparent 28%),
+    #fff;
+  box-shadow: 0 12px 38px rgba(20,83,45,.07);
+}
+
+.farmer-page-header > div > span,
+.farmer-panel-heading > div > span,
+.farmer-form-modal__header > div > span {
+  color: #15803d;
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+}
+
+.farmer-page-header h1 {
+  margin: 7px 0 8px;
+  color: #123b2b;
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  line-height: 1.08;
+}
+
+.farmer-page-header p {
+  max-width: 670px;
+  margin: 0;
+  color: #66756d;
+}
+
+.farmer-page-header--details {
+  align-items: center;
+}
+
+.farmer-button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  padding: 10px 16px;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+}
+
+.farmer-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.farmer-button:disabled {
+  cursor: not-allowed;
+  opacity: .58;
+}
+
+.farmer-button--primary {
+  background: #15803d;
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(21,128,61,.18);
+}
+
+.farmer-button--primary:hover {
+  background: #14532d;
+}
+
+.farmer-button--ghost {
+  border-color: #d8e3dc;
+  background: #fff;
+  color: #40544b;
+}
+
+.farmer-button--danger {
+  background: #b42318;
+  color: #fff;
+}
+

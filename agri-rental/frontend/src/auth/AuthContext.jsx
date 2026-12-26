@@ -67,6 +67,7 @@ export function AuthProvider({ children }) {
       id: response.user.id,
       name: response.user.name,
       role: response.user.role,
+      operator_id: response.user.operator_id || null,
     });
     return response;
   }
@@ -79,6 +80,7 @@ export function AuthProvider({ children }) {
       id: response.user.id,
       name: response.user.name,
       role: response.user.role,
+      operator_id: response.user.operator_id || null,
     });
     return response;
   }

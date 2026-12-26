@@ -1,0 +1,71 @@
+/* Vibrant, high-contrast chart palette tuned for both Light and Dark modes */
+:root,
+[data-theme="light"] {
+  --chart-1: #4F46E5; /* Electric Indigo — Billed / Primary */
+  --chart-2: #0EA5E9; /* Sky Blue — Cash In / Collected */
+  --chart-3: #F59E0B; /* Warm Amber — Expenses / Pending */
+  --chart-4: #EC4899; /* Vibrant Rose */
+  --chart-5: #8B5CF6; /* Royal Violet */
+  --chart-6: #14B8A6; /* Bright Teal */
+  --chart-7: #F97316; /* Tangerine Coral */
+  --chart-neg: #EF4444;
+  --chart-track: #ECEAF4;
+  --chart-grid: #E4E2EC;
+  --chart-hover: rgba(79, 70, 229, 0.08);
+  --chart-strip-bg: #F6F5FB;
+  --chart-strip-border: #E2DFEE;
+}
+
+[data-theme="dark"] {
+  --chart-1: #818CF8; /* Luminous Indigo */
+  --chart-2: #38BDF8; /* Luminous Sky */
+  --chart-3: #FBBF24; /* Luminous Amber Gold */
+  --chart-4: #F472B6; /* Luminous Rose */
+  --chart-5: #A78BFA; /* Luminous Violet */
+  --chart-6: #2DD4BF; /* Luminous Teal */
+  --chart-7: #FB923C; /* Luminous Coral */
+  --chart-neg: #F87171;
+  --chart-track: #262B3D;
+  --chart-grid: #2D3348;
+  --chart-hover: rgba(129, 140, 248, 0.14);
+  --chart-strip-bg: #1E2233;
+  --chart-strip-border: #2F354C;
+}
+
+.app-shell .chart-card__head h3 { color: var(--dh-text); }
+.app-shell .chart-card__head p,
+.app-shell .chart-empty { color: var(--dh-muted); }
+
+/* Donut chart */
+.app-shell .donut-total { fill: var(--dh-text); }
+.app-shell .donut-caption { fill: var(--dh-muted); }
+.app-shell .chart-legend li { color: var(--dh-text); border-radius: 6px; padding: 4px 8px; }
+.app-shell .chart-legend li.is-active { background: var(--chart-hover); }
+.app-shell .legend-label { color: var(--dh-text); }
+.app-shell .legend-pct { color: var(--dh-muted); font-weight: 600; }
+.app-shell .legend-dot { width: 11px; height: 11px; }
+
+/* Horizontal bar charts */
+.app-shell .hbar-label { color: var(--dh-text); font-weight: 500; }
+.app-shell .hbar-share { color: var(--dh-muted); }
+.app-shell .hbar-track { height: 12px; background: var(--chart-track); border-radius: 999px; }
+.app-shell .hbar-fill { border-radius: 999px; transition: width 0.35s ease, filter 0.15s ease; }
+.app-shell .hbar-row:hover .hbar-fill { filter: brightness(1.08); }
+
+/* Monthly grouped bar chart */
+.app-shell .bar-legend { color: var(--dh-text); font-weight: 500; }
+.app-shell .bar-legend i { width: 11px; height: 11px; border-radius: 3px; }
+.app-shell .bar-yaxis { color: var(--dh-muted); }
+.app-shell .bar-gridlines div { border-top: 1px dashed var(--chart-grid); }
+.app-shell .bar-group.is-active { background: var(--chart-hover); }
+.app-shell .bar-val { color: var(--dh-text); }
+.app-shell .bar-val.is-zero { color: var(--dh-muted); opacity: 0.7; }
+.app-shell .bar-col { width: 34px; border-radius: 8px 8px 3px 3px; box-shadow: none; }
+.app-shell .bar-col.is-zero { background: var(--chart-track) !important; }
+.app-shell .bar-label { color: var(--dh-text); }
+.app-shell .bar-summary-strip {
+  background: var(--chart-strip-bg);
+  border: 1px solid var(--chart-strip-border);
+  color: var(--dh-text);
+  border-radius: 8px;
+}

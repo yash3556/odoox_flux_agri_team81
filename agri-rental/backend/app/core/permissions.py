@@ -12,6 +12,10 @@ from app.core.database import get_database
 from app.core.security import decode_access_token
 from app.utils.phone import normalize_indian_mobile
 
+UserRole = Literal["admin", "staff", "owner", "operator", "farmer"]
+STAFF_ROLES = ("admin", "staff")
+BACKOFFICE_ROLES = ("admin", "staff", "owner", "operator")
+
 bearer_scheme = HTTPBearer(auto_error=False)
 
 
@@ -19,7 +23,8 @@ class CurrentUser(BaseModel):
     id: str
     name: str
     phone: str
-    role: Literal["admin", "staff", "farmer"]
+    role: UserRole
+    operator_id: str | None = None
 
 
 async def get_current_user(
@@ -28,7 +33,7 @@ async def get_current_user(
 ) -> CurrentUser:
     unauthorized = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
-        detail={"code": "UNAUTHENTICATED", "message": "Valid staff authentication is required."},
+        detail={"code": "UNAUTHENTICATED", "message": "Valid authentication is required."},
         headers={"WWW-Authenticate": "Bearer"},
     )
     if credentials is None:
@@ -39,6 +44,7 @@ async def get_current_user(
         role = claims["role"]
     except (jwt.PyJWTError, ValueError, KeyError, TypeError):
         raise unauthorized from None
+    operator_id: str | None = None
     if role == "farmer":
         user = await database.farmers.find_one({"_id": user_id})
         if user is None:
@@ -49,22 +55,27 @@ async def get_current_user(
             user is None
             or not user.get("is_active", False)
             or user.get("role") != role
-            or role not in {"admin", "staff"}
+            or role not in BACKOFFICE_ROLES
         ):
             raise unauthorized
+        if user.get("operator_id") is not None:
+            operator_id = str(user["operator_id"])
     try:
-        phone = normalize_indian_mobile(user["phone"])
+        phone = normalize_indian_mobile(
+            user["mobile"] if role == "farmer" else user["phone"]
+        )
     except (KeyError, ValueError):
         raise unauthorized from None
     return CurrentUser(
         id=str(user["_id"]),
         name=user["name"],
         phone=phone,
-        role=user["role"],
+        role="farmer" if role == "farmer" else user["role"],
+        operator_id=operator_id,
     )
 
 
-def require_roles(*roles: Literal["admin", "staff", "farmer"]) -> Callable:
+def require_roles(*roles: UserRole) -> Callable:
     async def dependency(
         user: Annotated[CurrentUser, Depends(get_current_user)],
     ) -> CurrentUser:

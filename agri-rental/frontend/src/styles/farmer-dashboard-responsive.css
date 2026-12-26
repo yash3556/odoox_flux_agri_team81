@@ -1,0 +1,29 @@
+@media (max-width: 1050px) {
+    .farmer-dashboard__stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .farmer-dashboard__grid { grid-template-columns: 1fr; }
+    .farmer-machinery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .farmer-welcome { grid-template-columns: 1fr; }
+    .farmer-welcome__profile { max-width: 420px; }
+  }
+
+  @media (max-width: 760px) {
+    .farmer-welcome { border-radius: 18px; padding: 24px; }
+    .farmer-dashboard__stats { grid-template-columns: 1fr; }
+    .farmer-field-grid,
+    .farmer-machinery-grid,
+    .farmer-book-form form,
+    .farmer-field-form form {
+      grid-template-columns: 1fr;
+    }
+    .farmer-book-form__notes { grid-column: auto; }
+    .farmer-booking-card {
+      grid-template-columns: auto 1fr;
+    }
+    .farmer-booking-card__status {
+      grid-column: 2;
+      justify-items: start;
+    }
+    .farmer-welcome__profile { min-width: 0; }
+    .farmer-section-heading { align-items: flex-start; flex-direction: column; }
+  }
+

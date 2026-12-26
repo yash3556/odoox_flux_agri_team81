@@ -1,0 +1,61 @@
+.farmer-dashboard__skeleton {
+    display: grid;
+    gap: 22px;
+  }
+
+  .skeleton {
+    border-radius: 18px;
+    background: linear-gradient(90deg, #edf1ee 25%, #f6f8f6 50%, #edf1ee 75%);
+    background-size: 200% 100%;
+    animation: farmer-shimmer 1.25s infinite;
+  }
+
+  .skeleton--welcome { height: 260px; }
+  .skeleton--card { height: 112px; }
+  .skeleton--panel { height: 360px; }
+
+  @keyframes farmer-shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  .sidebar__logout {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 0;
+    border-radius: 9px;
+    margin-top: 12px;
+    padding: 10px 12px;
+    background: rgba(255,255,255,.08);
+    color: #dbeae2;
+    cursor: pointer;
+  }
+
+  .login-mode-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin: 18px 0;
+    border-radius: 10px;
+    padding: 4px;
+    background: #edf2ef;
+  }
+
+  .login-mode-switch button {
+    border: 0;
+    border-radius: 8px;
+    padding: 9px;
+    background: transparent;
+    color: #66756d;
+    font-weight: 750;
+    cursor: pointer;
+  }
+
+  .login-mode-switch button.active {
+    background: #fff;
+    color: #14532d;
+    box-shadow: 0 3px 12px rgba(20,83,45,.08);
+  }
+
+  

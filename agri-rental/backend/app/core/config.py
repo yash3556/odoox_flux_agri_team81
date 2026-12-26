@@ -28,10 +28,20 @@ class Settings(BaseSettings):
     otp_resend_cooldown_seconds: int = 60
     otp_hourly_limit: int = 5
     upload_directory: str = "private_uploads"
+    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
     bootstrap_admin_phone: str | None = None
     bootstrap_admin_password: SecretStr | None = None
     bootstrap_staff_phone: str | None = None
     bootstrap_staff_password: SecretStr | None = None
+    bootstrap_owner_phone: str | None = None
+    bootstrap_owner_password: SecretStr | None = None
+    bootstrap_operator_phone: str | None = None
+    bootstrap_operator_password: SecretStr | None = None
+    public_app_url: str = "http://localhost:5173"
+    invoice_link_expire_hours: int = 168
+    razorpay_key_id: str | None = None
+    razorpay_key_secret: SecretStr | None = None
+    razorpay_webhook_secret: SecretStr | None = None
 
     @model_validator(mode="after")
     def validate_production_secrets(self) -> "Settings":

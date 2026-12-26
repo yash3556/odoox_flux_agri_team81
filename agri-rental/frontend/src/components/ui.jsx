@@ -1,4 +1,7 @@
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+
+import { tEnum } from "../i18n/helpers";
 
 export function Button({ children, variant = "primary", ...props }) {
   return (
@@ -26,7 +29,9 @@ export function PageHeader({ eyebrow, title, description, actions }) {
 }
 
 export function StatusBadge({ children, tone = "neutral" }) {
-  return <span className={`status status--${tone}`}>{children}</span>;
+  const { t } = useTranslation();
+  const content = typeof children === "string" ? tEnum(t, children) : children;
+  return <span className={`status status--${tone}`}>{content}</span>;
 }
 
 export function EmptyState({ title, description, action }) {
@@ -44,10 +49,12 @@ export function ErrorBanner({ message }) {
   return <div className="error-banner" role="alert">{message}</div>;
 }
 
-export function LoadingState({ label = "Loading..." }) {
-  return <div className="loading-state">{label}</div>;
+export function LoadingState({ label }) {
+  const { t } = useTranslation();
+  return <div className="loading-state">{label || t("common.loading")}</div>;
 }
 
 export function BackToApp() {
-  return <Link className="text-link" to="/app">Back to dashboard</Link>;
+  const { t } = useTranslation();
+  return <Link className="text-link" to="/app">{t("common.backToDashboard")}</Link>;
 }

@@ -96,11 +96,24 @@ async def create_reservation(
     )
 
 
-async def list_reservations_for_day(database: AsyncDatabase, day: date) -> list[dict]:
+async def list_reservations_for_day(
+    database: AsyncDatabase, day: date | None = None
+) -> list[dict]:
     state = await get_schedule_state(database)
-    return [
-        _view(item)
-        for item in state["reservations"]
-        if item.get("status") == "scheduled"
-        and item["starts_at"].astimezone(LOCAL_ZONE).date() == day
-    ]
+    existing_job_res_ids: set[str] = set()
+    if hasattr(database, "jobs"):
+        job_docs = await database.jobs.find({}, {"reservation_id": 1}).to_list(length=5000)
+        existing_job_res_ids = {
+            str(doc["reservation_id"]) for doc in job_docs if doc.get("reservation_id") is not None
+        }
+    items = []
+    for item in state["reservations"]:
+        if item.get("status") != "scheduled":
+            continue
+        if day is not None and item["starts_at"].astimezone(LOCAL_ZONE).date() != day:
+            continue
+        view = _view(item)
+        view["has_job"] = view["id"] in existing_job_res_ids
+        items.append(view)
+    items.sort(key=lambda r: r["starts_at"])
+    return items

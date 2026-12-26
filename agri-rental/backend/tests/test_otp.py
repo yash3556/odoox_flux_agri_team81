@@ -47,8 +47,23 @@ class OtpCollection:
 
 
 class FarmerCollection:
+    def __init__(self) -> None:
+        self.documents: list[dict] = []
+
+    async def find_one(self, query: dict) -> dict | None:
+        return next(
+            (
+                document
+                for document in self.documents
+                if all(document.get(key) == value for key, value in query.items())
+            ),
+            None,
+        )
+
     async def update_one(self, query: dict, update: dict) -> None:
-        return None
+        document = await self.find_one(query)
+        if document is not None:
+            document.update(update["$set"])
 
 
 class RateLimitCollection:
@@ -92,6 +107,9 @@ class FakeDatabase:
 
 def test_otp_is_stored_as_keyed_hash_and_correct_code_is_single_use(monkeypatch) -> None:
     database = FakeDatabase()
+    database.farmers.documents.append(
+        {"_id": "farmer-id", "mobile": "9876543210", "name": "Ramesh Patel"}
+    )
     sent: dict[str, str] = {}
     monkeypatch.setattr(
         otp_service,

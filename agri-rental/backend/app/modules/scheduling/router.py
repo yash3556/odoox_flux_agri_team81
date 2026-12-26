@@ -77,7 +77,7 @@ async def reserve_resources(
 async def get_day_reservations(
     database: Annotated[AsyncDatabase, Depends(get_database)],
     _: StaffUser,
-    day: date = Query(),
+    day: date | None = Query(default=None),
 ) -> list[ReservationResponse]:
     return await list_reservations_for_day(database, day)
 

@@ -90,13 +90,24 @@ async def _build_calendar(
     for machine in machines:
         assigned = [item for item in day_reservations if machine["_id"] in item["machine_ids"]]
         busy = [(item["starts_at"], item["ends_at"]) for item in assigned]
+        m_status = machine.get("availability_status", "available")
+        unavailable_reason = None
+        if m_status in {"maintenance", "breakdown", "inactive"}:
+            windows = []
+            unavailable_reason = f"Machine is in {m_status} status"
+        else:
+            windows = _subtract_windows([(start, end)], busy)
+            if not windows:
+                unavailable_reason = "Fully booked for the day"
         machine_views.append(
             {
                 "id": str(machine["_id"]),
                 "code": machine["code"],
                 "name": machine["name"],
                 "machine_type": machine["machine_type"],
-                "available_windows": _subtract_windows([(start, end)], busy),
+                "availability_status": m_status,
+                "unavailable_reason": unavailable_reason,
+                "available_windows": windows,
                 "reservations": [calendar_block(item) for item in assigned],
             }
         )
@@ -118,19 +129,38 @@ async def _build_calendar(
             for item in operator.get("shifts", [])
             if item["weekday"] == day.weekday()
         ]
+        op_leaves = [item for item in day_leaves if item["operator_id"] == operator["_id"]]
         blocked = [(item["starts_at"], item["ends_at"]) for item in assigned]
-        blocked.extend(
-            (max(item["starts_at"], start), min(item["ends_at"], end))
-            for item in day_leaves
-            if item["operator_id"] == operator["_id"]
-        )
+        blocked.extend((max(item["starts_at"], start), min(item["ends_at"], end)) for item in op_leaves)
+        free_windows = _subtract_windows(shifts, blocked)
+        unavailable_reason = None
+        if not free_windows:
+            if not shifts:
+                unavailable_reason = f"No shift configured for {day.strftime('%A')}"
+            elif op_leaves:
+                lv = op_leaves[0]
+                ls = lv["starts_at"].astimezone(LOCAL_ZONE).strftime("%d %b %H:%M")
+                le = lv["ends_at"].astimezone(LOCAL_ZONE).strftime("%d %b %H:%M")
+                unavailable_reason = f"On leave ({ls} – {le} IST)" + (f" · {lv['reason']}" if lv.get("reason") else "")
+            elif assigned:
+                unavailable_reason = "Fully booked with existing reservations"
         operator_views.append(
             {
                 "id": str(operator["_id"]),
                 "employee_code": operator["employee_code"],
                 "name": operator["name"],
-                "available_windows": _subtract_windows(shifts, blocked),
+                "unavailable_reason": unavailable_reason,
+                "available_windows": free_windows,
                 "reservations": [calendar_block(item) for item in assigned],
+                "leaves": [
+                    {
+                        "id": str(lv["_id"]),
+                        "starts_at": lv["starts_at"].astimezone(LOCAL_ZONE).isoformat(),
+                        "ends_at": lv["ends_at"].astimezone(LOCAL_ZONE).isoformat(),
+                        "reason": lv.get("reason"),
+                    }
+                    for lv in op_leaves
+                ],
             }
         )
     return {"day": day, "machines": machine_views, "operators": operator_views}

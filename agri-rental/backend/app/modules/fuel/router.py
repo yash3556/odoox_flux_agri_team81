@@ -9,14 +9,15 @@ from app.modules.fuel.schemas import FuelRefillCreate, FuelRefillResponse
 from app.modules.fuel.service import create_fuel_refill, list_fuel_refills
 
 router = APIRouter(prefix="/fuel", tags=["fuel"])
-StaffUser = Annotated[CurrentUser, Depends(require_roles("admin", "staff"))]
+FieldUser = Annotated[CurrentUser, Depends(require_roles("admin", "staff", "operator"))]
+ReadUser = Annotated[CurrentUser, Depends(require_roles("admin", "staff", "owner", "operator"))]
 
 
 @router.post("/refills", response_model=FuelRefillResponse, status_code=status.HTTP_201_CREATED)
 async def add_refill(
     payload: FuelRefillCreate,
     database: Annotated[AsyncDatabase, Depends(get_database)],
-    user: StaffUser,
+    user: FieldUser,
 ) -> FuelRefillResponse:
     return await create_fuel_refill(database, payload, user.id)
 
@@ -24,7 +25,7 @@ async def add_refill(
 @router.get("/refills", response_model=list[FuelRefillResponse])
 async def get_refills(
     database: Annotated[AsyncDatabase, Depends(get_database)],
-    _: StaffUser,
+    _: ReadUser,
     machine_id: str | None = Query(default=None),
     job_id: str | None = Query(default=None),
 ) -> list[FuelRefillResponse]:

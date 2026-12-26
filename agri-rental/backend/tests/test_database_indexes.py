@@ -31,6 +31,22 @@ class FakeDatabase:
             "jobs",
             "bills",
             "fuel_refills",
+            "audit_logs",
+            "villages",
+            "service_rates",
+            "payments",
+            "invoice_links",
+            "gateway_orders",
+            "subsidy_schemes",
+            "subsidy_applications",
+            "tools",
+            "tool_checkouts",
+            "maintenance_records",
+            "incidents",
+            "expenses",
+            "operator_attendance",
+            "operator_wages",
+            "loans",
         ):
             setattr(self, collection_name, IndexCollection())
 

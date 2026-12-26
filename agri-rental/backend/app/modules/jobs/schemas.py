@@ -1,15 +1,19 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 JobStatus = Literal[
     "scheduled",
+    "assigned",
+    "accepted",
     "in_progress",
     "awaiting_confirmation",
     "confirmation_rejected",
     "completed",
+    "farmer_confirmed",
+    "billed",
 ]
 
 
@@ -60,6 +64,8 @@ class FarmerConfirmationResponse(BaseModel):
 
 
 class JobResponse(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
     id: str
     reservation_id: str
     booking_request_id: str
@@ -82,3 +88,12 @@ class JobResponse(BaseModel):
     completed_at: datetime | None
     created_at: datetime
     updated_at: datetime
+    agreed_rate_paise: int | None = None
+    agreed_rate_basis: str | None = None
+    farmer_name: str | None = None
+    farmer_mobile: str | None = None
+    field_name: str | None = None
+    operator_name: str | None = None
+    machine_labels: list[str] = Field(default_factory=list)
+    delay_reports: list[dict] = Field(default_factory=list)
+    bill_status: str | None = None

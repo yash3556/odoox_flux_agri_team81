@@ -185,6 +185,12 @@ async def _get_rate(database: AsyncDatabase, request: dict) -> tuple[int | None,
         group = await database.booking_requests.find_one({"_id": group_id})
         if group and group.get("agreed_rate_paise") is not None:
             return group["agreed_rate_paise"], group["agreed_rate_basis"], "group_agreed"
+    if hasattr(database, "service_rates"):
+        configured = await database.service_rates.find_one(
+            {"rental_type": request["rental_type"], "is_active": True}
+        )
+        if configured is not None:
+            return int(configured["rate_paise"]), configured["rate_basis"], "configured_rate"
     rate = STANDARD_RATES.get(request["rental_type"])
     if rate:
         return rate[0], rate[1], "pdf_standard"
@@ -212,6 +218,11 @@ async def validate_reservation(
     _check_operator_shift(operator, starts_at, ends_at)
     await _check_operator_leave(database, operator, starts_at, ends_at)
     for machine in machines:
+        if machine.get("availability_status") in {"maintenance", "breakdown", "inactive"}:
+            raise HTTPException(
+                status_code=409,
+                detail={"code": "MACHINE_UNAVAILABLE", "message": f"Machine {machine.get('code', '')} is in {machine.get('availability_status')} status."},
+            )
         await _check_resource_travel(
             database, machine, request["village"], starts_at, ends_at, reservations, "machine"
         )

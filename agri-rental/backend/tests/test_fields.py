@@ -7,8 +7,19 @@ from bson import ObjectId
 from bson.decimal128 import Decimal128
 from fastapi import HTTPException
 
-from app.modules.fields.schemas import DistrictConversionUpdate, FieldCreate
-from app.modules.fields.service import create_field, set_district_conversion
+from app.modules.fields.schemas import (
+    DistrictConversionUpdate,
+    FieldCreate,
+    FieldUpdate,
+)
+from app.modules.fields.service import (
+    create_field,
+    set_district_conversion,
+)
+from app.modules.fields.field_management import (
+    delete_farmer_field,
+    update_farmer_field,
+)
 
 
 class Cursor:
@@ -43,11 +54,17 @@ class Collection:
             self.documents.append(dict(update["$set"]))
         elif document is not None:
             document.update(update["$set"])
+        return type("UpdateResult", (), {"matched_count": 1 if document else 0})()
 
     async def insert_one(self, document: dict):
         stored = {**document, "_id": ObjectId()}
         self.documents.append(stored)
         return type("InsertResult", (), {"inserted_id": stored["_id"]})()
+
+    async def delete_one(self, query: dict) -> None:
+        document = await self.find_one(query)
+        if document is not None:
+            self.documents.remove(document)
 
     def find(self, query: dict) -> Cursor:
         matches = [
@@ -73,6 +90,7 @@ class FakeDatabase:
         )
         self.fields = Collection()
         self.district_conversions = Collection()
+        self.booking_requests = Collection()
 
 
 def test_bigha_field_uses_configured_district_conversion_and_keeps_source_value() -> None:
@@ -154,3 +172,55 @@ def test_farmer_can_have_multiple_saved_fields() -> None:
 
     assert first["id"] != second["id"]
     assert len(database.fields.documents) == 2
+
+
+def test_farmer_can_update_field_and_recalculate_acres() -> None:
+    database = FakeDatabase()
+    field = asyncio.run(
+        create_field(
+            database,
+            str(database.farmer_id),
+            FieldCreate(
+                name="North",
+                area_value=2,
+                area_unit="acre",
+                crop="soybean",
+            ),
+        )
+    )
+
+    updated = asyncio.run(
+        update_farmer_field(
+            database,
+            str(database.farmer_id),
+            field["id"],
+            FieldUpdate(name="Renamed field", area_value=3.5, crop="wheat"),
+        )
+    )
+
+    assert updated["name"] == "Renamed field"
+    assert updated["area_value"] == 3.5
+    assert updated["area_acres"] == 3.5
+    assert updated["crop"] == "wheat"
+
+
+def test_farmer_can_delete_field_without_booking_history() -> None:
+    database = FakeDatabase()
+    field = asyncio.run(
+        create_field(
+            database,
+            str(database.farmer_id),
+            FieldCreate(
+                name="North",
+                area_value=2,
+                area_unit="acre",
+                crop="soybean",
+            ),
+        )
+    )
+
+    asyncio.run(
+        delete_farmer_field(database, str(database.farmer_id), field["id"])
+    )
+
+    assert not database.fields.documents

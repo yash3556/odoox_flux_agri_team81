@@ -14,7 +14,8 @@ export function overrideQueue(token, requestId, reason) {
 }
 
 export function getReservations(token, day) {
-  return apiRequest(`/api/v1/scheduling/reservations?day=${day}`, { token });
+  const query = day ? `?day=${day}` : "";
+  return apiRequest(`/api/v1/scheduling/reservations${query}`, { token });
 }
 
 export function createReservation(token, payload) {

@@ -1,0 +1,130 @@
+.farmer-booking-list,
+  .farmer-notification-list,
+  .farmer-timeline,
+  .farmer-bill-list {
+    display: grid;
+    gap: 10px;
+  }
+
+  .farmer-booking-card {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 14px;
+    border: 1px solid #edf1ee;
+    border-radius: 14px;
+    padding: 14px;
+    transition: border-color .18s ease, background .18s ease;
+  }
+
+  .farmer-booking-card:hover {
+    border-color: #c7dccd;
+    background: #fbfdfb;
+  }
+
+  .farmer-booking-card__icon,
+  .farmer-notification-list article > span,
+  .farmer-bill-list article > span {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    border-radius: 12px;
+    color: #15803d;
+    background: #e6f4ea;
+  }
+
+  .farmer-booking-card strong {
+    display: block;
+    margin-bottom: 5px;
+  }
+
+  .farmer-booking-card p {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin: 2px 0;
+    color: #66756d;
+    font-size: .78rem;
+  }
+
+  .farmer-booking-card__status {
+    display: grid;
+    justify-items: end;
+    gap: 7px;
+  }
+
+  .farmer-booking-card__status span,
+  .farmer-bill-list article > span:last-child {
+    border-radius: 999px;
+    padding: 5px 9px;
+    background: #e6f4ea;
+    color: #14532d;
+    font-size: .68rem;
+    font-weight: 800;
+    text-transform: capitalize;
+  }
+
+  .farmer-booking-card__status button {
+    border: 0;
+    background: transparent;
+    color: #15803d;
+    font-size: .78rem;
+    font-weight: 750;
+    cursor: pointer;
+  }
+
+  .farmer-booking-details {
+    position: relative;
+    margin-top: 14px;
+    border-left: 3px solid #15803d;
+    border-radius: 8px;
+    padding: 14px 42px 14px 16px;
+    background: #f3f8f4;
+  }
+
+  .farmer-booking-details button {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .farmer-booking-details p {
+    margin: 4px 0;
+    color: #66756d;
+    font-size: .82rem;
+  }
+
+  .farmer-timeline > div {
+    display: grid;
+    grid-template-columns: 12px 1fr auto;
+    align-items: start;
+    gap: 10px;
+    padding: 8px 0;
+  }
+
+  .farmer-timeline > div > span {
+    width: 8px;
+    height: 8px;
+    margin-top: 7px;
+    border-radius: 50%;
+    background: #15803d;
+    box-shadow: 0 0 0 4px #e6f4ea;
+  }
+
+  .farmer-timeline p,
+  .farmer-timeline small {
+    display: block;
+    margin: 0;
+  }
+
+  .farmer-timeline small,
+  .farmer-timeline time {
+    color: #66756d;
+    font-size: .72rem;
+  }
+
+  

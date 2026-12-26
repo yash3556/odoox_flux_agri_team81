@@ -1,0 +1,156 @@
+/* Unified Light + Dark Indigo & Brass theme for all Farmer dashboard and management pages */
+:root, [data-theme="light"] {
+  --fm-hero-bg: #232B4D; --fm-hero-border: #1C2340; --fm-hero-text: #FFFFFF; --fm-hero-muted: #D5DCF0;
+  --fm-surface-alt: #F1EFE9; --fm-icon-bg: rgba(79, 70, 229, 0.11); --fm-sky-bg: rgba(14, 165, 233, 0.12);
+  --fm-violet-bg: rgba(139, 92, 246, 0.12); --fm-amber-bg: rgba(245, 158, 11, 0.14);
+  --fm-danger: #A8432F; --fm-danger-bg: rgba(168, 67, 47, 0.1); --fm-success-bg: rgba(14, 165, 233, 0.12);
+  --fm-skeleton: #E7E4DA; --fm-skeleton-hi: #F3F1EA;
+}
+[data-theme="dark"] {
+  --fm-hero-bg: #1D2340; --fm-hero-border: rgba(212, 166, 74, 0.35); --fm-hero-text: #F2F4FB; --fm-hero-muted: #BCC5DF;
+  --fm-surface-alt: #212536; --fm-icon-bg: rgba(129, 140, 248, 0.18); --fm-sky-bg: rgba(56, 189, 248, 0.18);
+  --fm-violet-bg: rgba(167, 139, 250, 0.18); --fm-amber-bg: rgba(251, 191, 36, 0.18);
+  --fm-danger: #F87171; --fm-danger-bg: rgba(248, 113, 113, 0.16); --fm-success-bg: rgba(56, 189, 248, 0.16);
+  --fm-skeleton: #23283A; --fm-skeleton-hi: #2E344B;
+}
+
+.app-shell .farmer-dashboard, .app-shell .farmer-management-page { color: var(--dh-text); }
+
+/* Welcome hero banner */
+.app-shell .farmer-welcome {
+  background: var(--fm-hero-bg); border: 1px solid var(--fm-hero-border);
+  border-radius: 12px; color: var(--fm-hero-text); box-shadow: none;
+}
+.app-shell .farmer-welcome h1 { color: var(--fm-hero-text); }
+.app-shell .farmer-welcome p, .app-shell .farmer-welcome__profile p { color: var(--fm-hero-muted); }
+.app-shell .farmer-welcome__eyebrow { color: #D4A64A; }
+.app-shell .farmer-welcome__actions button {
+  min-height: 44px; background: #D4A64A; color: #161926;
+  border: 1px solid #D4A64A; border-radius: var(--dh-radius); font-weight: 700;
+}
+.app-shell .farmer-welcome__actions button:hover { filter: brightness(1.06); }
+.app-shell .farmer-welcome__actions button.secondary {
+  background: rgba(255, 255, 255, 0.1); color: #FFFFFF; border-color: rgba(255, 255, 255, 0.28);
+}
+.app-shell .farmer-welcome__profile {
+  background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 10px;
+}
+.app-shell .farmer-welcome__profile > span { background: rgba(212, 166, 74, 0.22); color: #F3CB76; }
+.app-shell .farmer-welcome__profile small { color: #F3CB76; }
+.app-shell .farmer-welcome__profile strong { color: #FFFFFF; }
+
+/* Stat cards — vibrant dual-theme accents matching chart palette */
+.app-shell .farmer-stat-card {
+  background: var(--dh-card); border: 1px solid var(--dh-border);
+  border-radius: 10px; color: var(--dh-text); box-shadow: none;
+}
+.app-shell .farmer-stat-card:hover { border-color: var(--dh-primary); transform: translateY(-2px); }
+.app-shell .farmer-stat-card.active { border-color: var(--dh-accent); background: var(--fm-surface-alt); }
+.app-shell .farmer-stat-card small { color: var(--dh-muted); }
+.app-shell .farmer-stat-card strong { color: var(--dh-text); }
+.app-shell .farmer-stat-card__icon { background: var(--fm-icon-bg); color: var(--chart-1); }
+.app-shell .farmer-stat-card--blue .farmer-stat-card__icon { background: var(--fm-sky-bg); color: var(--chart-2); }
+.app-shell .farmer-stat-card--purple .farmer-stat-card__icon { background: var(--fm-violet-bg); color: var(--chart-5); }
+.app-shell .farmer-stat-card--amber .farmer-stat-card__icon { background: var(--fm-amber-bg); color: var(--chart-3); }
+
+/* Shared panels, headers, headings & links */
+.app-shell :is(.farmer-panel, .farmer-page-header, .farmer-profile-summary, .farmer-profile-panel,
+  .farmer-detail-card, .farmer-field-card, .farmer-empty-panel, .farmer-form-modal, .farmer-dialog) {
+  background: var(--dh-card); border: 1px solid var(--dh-border);
+  border-radius: 10px; color: var(--dh-text); box-shadow: none;
+}
+.app-shell :is(.farmer-page-header h1, .farmer-section-heading h2, .farmer-panel-heading h2,
+  .farmer-profile-summary h2, .farmer-field-card h2) { color: var(--dh-text); }
+.app-shell :is(.farmer-page-header p, .farmer-profile-summary > p, .farmer-empty-panel p,
+  .farmer-empty-state p, .farmer-detail-note, .farmer-detail-created) { color: var(--dh-muted); }
+.app-shell :is(.farmer-page-header > div > span, .farmer-section-heading > div > span,
+  .farmer-panel-heading > div > span, .farmer-form-modal__header span) { color: var(--dh-accent); }
+.app-shell .farmer-link-button, .app-shell .farmer-back-link { color: var(--dh-primary); }
+
+/* Buttons */
+.app-shell :is(.farmer-button--primary, .farmer-book-form button[type="submit"], .farmer-machinery-grid article button) {
+  background: var(--dh-primary); color: var(--dh-on-primary);
+  border: 1px solid var(--dh-primary); border-radius: var(--dh-radius); min-height: 44px;
+}
+.app-shell .farmer-button--ghost {
+  background: transparent; color: var(--dh-text); border: 1px solid var(--dh-border); min-height: 44px;
+}
+.app-shell .farmer-field-card__actions button.danger {
+  background: var(--fm-danger-bg); color: var(--fm-danger); border-color: transparent;
+}
+.app-shell .farmer-button--danger { background: var(--fm-danger); color: #FFFFFF; border-color: var(--fm-danger); }
+
+/* Inner cards, lists, timeline, booking & bill rows */
+.app-shell :is(.farmer-booking-card, .farmer-booking-details, .farmer-field-grid article,
+  .farmer-notification-list article, .farmer-machinery-grid article, .farmer-bill-list article,
+  .farmer-history-list article, .farmer-profile-details > div, .farmer-help-card) {
+  background: var(--fm-surface-alt); border: 1px solid var(--dh-border);
+  border-radius: var(--dh-radius); color: var(--dh-text);
+}
+.app-shell :is(.farmer-booking-card, .farmer-machinery-grid article, .farmer-field-card):hover {
+  border-color: var(--dh-primary);
+}
+.app-shell :is(.farmer-booking-card p, .farmer-field-grid p, .farmer-field-grid small,
+  .farmer-notification-list p, .farmer-notification-list time, .farmer-timeline small,
+  .farmer-timeline time, .farmer-machinery-grid p, .farmer-bill-list p, .farmer-help-card p,
+  .farmer-help-card span, .farmer-profile-details span, .farmer-profile-summary dt,
+  .farmer-detail-list dt, .farmer-field-card dt, .farmer-detail-card dl dt) { color: var(--dh-muted); }
+
+.app-shell :is(.farmer-booking-card__icon, .farmer-field-grid article > span,
+  .farmer-notification-list article > span, .farmer-machinery-grid article > span,
+  .farmer-bill-list article > span, .farmer-empty-panel > span, .farmer-empty-state > span) {
+  background: var(--fm-icon-bg); color: var(--chart-1);
+}
+.app-shell :is(.farmer-booking-card__status > span, .farmer-history-list article > span,
+  .farmer-bill-list article > span:nth-of-type(2)) {
+  background: var(--fm-amber-bg); color: var(--chart-3);
+  border-radius: 999px; padding: 4px 10px; font-weight: 600;
+}
+.app-shell .farmer-booking-card__status button {
+  background: var(--dh-card); color: var(--dh-primary); border: 1px solid var(--dh-border);
+}
+.app-shell .farmer-timeline > div > span { background: var(--dh-accent); }
+.app-shell .farmer-booking-details button, .app-shell .farmer-form-modal__header button {
+  background: var(--dh-card); color: var(--dh-text); border: 1px solid var(--dh-border);
+}
+
+/* Profile avatar & field card hero header */
+.app-shell .farmer-profile-avatar { background: #232B4D; color: #F3CB76; border-color: var(--dh-accent); }
+.app-shell .farmer-field-card__visual, .app-shell .farmer-detail-card--hero > div {
+  background: var(--fm-hero-bg); color: #FFFFFF;
+}
+.app-shell .farmer-field-card__visual span, .app-shell .farmer-detail-card--hero > div span { color: #F3CB76; }
+.app-shell .farmer-field-card__actions a, .app-shell .farmer-field-card__actions button {
+  background: var(--fm-surface-alt); color: var(--dh-text); border: 1px solid var(--dh-border);
+}
+.app-shell .farmer-profile-summary dl, .app-shell .farmer-form-actions, .app-shell .farmer-detail-list > div {
+  border-color: var(--dh-border);
+}
+.app-shell :is(.farmer-profile-summary dl svg, .farmer-field-card dl svg,
+  .farmer-detail-card dl svg, .farmer-panel-heading > svg) { color: var(--chart-2); }
+
+/* Toolbars, forms, inputs, banners & skeletons */
+.app-shell :is(.farmer-field-toolbar label, .farmer-field-toolbar select,
+  .farmer-form-field input, .farmer-form-field select, .farmer-form-field textarea,
+  .farmer-book-form input, .farmer-book-form select, .farmer-book-form textarea) {
+  background: var(--dh-card); color: var(--dh-text);
+  border: 1px solid var(--dh-border); border-radius: var(--dh-radius);
+}
+.app-shell .farmer-field-toolbar input { background: transparent; color: var(--dh-text); border: 0; }
+.app-shell .farmer-form-field input:read-only { background: var(--fm-surface-alt); color: var(--dh-muted); }
+.app-shell .farmer-form-field small { color: var(--dh-muted); }
+.app-shell .farmer-form-field.has-error input { border-color: var(--fm-danger); }
+.app-shell .farmer-form-field.has-error small { color: var(--fm-danger); }
+.app-shell .farmer-form-field > span, .app-shell .farmer-book-form label { color: var(--dh-text); }
+
+.app-shell :is(.farmer-error-banner, .farmer-page-error, .farmer-toast--error) {
+  background: var(--fm-danger-bg); border: 1px solid var(--fm-danger); color: var(--fm-danger);
+}
+.app-shell :is(.farmer-success-banner, .farmer-toast--success) {
+  background: var(--fm-success-bg); border: 1px solid var(--chart-2); color: var(--dh-text);
+}
+.app-shell .farmer-dialog-backdrop { background: rgba(12, 14, 21, 0.65); }
+.app-shell .farmer-management-page .skeleton, .app-shell .farmer-dashboard .skeleton {
+  background: linear-gradient(90deg, var(--fm-skeleton) 25%, var(--fm-skeleton-hi) 50%, var(--fm-skeleton) 75%);
+  background-size: 200% 100%;
+}

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { PageHeader } from "../components/ui";
 import CalendarPanel from "../components/scheduling/CalendarPanel";
@@ -7,31 +8,26 @@ import RainfallPanel from "../components/scheduling/RainfallPanel";
 import ReservationPanel from "../components/scheduling/ReservationPanel";
 import TravelPanel from "../components/scheduling/TravelPanel";
 
-const tabs = [
-  ["calendar", "Calendar"],
-  ["queue", "FCFS queue"],
-  ["rainfall", "Rainfall"],
-  ["reservations", "Reservations"],
-  ["travel", "Travel times"],
-];
+const tabKeys = ["calendar", "queue", "rainfall", "reservations", "travel"];
 
 export default function SchedulingScreen() {
+  const { t } = useTranslation();
   const [tab, setTab] = useState("calendar");
   return (
     <>
       <PageHeader
-        eyebrow="Scenario 2"
-        title="Scheduling and weather operations"
-        description="Use actual backend availability, queue, rainfall and reservation data."
+        eyebrow={t("screens.schedulingEyebrow")}
+        title={t("screens.schedulingTitle")}
+        description={t("screens.schedulingSub")}
       />
       <div className="tab-bar">
-        {tabs.map(([value, label]) => (
+        {tabKeys.map((value) => (
           <button
             key={value}
             className={tab === value ? "active" : ""}
             onClick={() => setTab(value)}
           >
-            {label}
+            {t(`scheduling.${value}`)}
           </button>
         ))}
       </div>

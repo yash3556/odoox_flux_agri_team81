@@ -117,6 +117,57 @@ async def create_indexes(database: AsyncDatabase) -> None:
         [("job_id", ASCENDING), ("refilled_at", -1)],
         name="fuel_job_refilled",
     )
+    await database.audit_logs.create_index(
+        [("created_at", -1)], name="audit_logs_created"
+    )
+    await database.villages.create_index(
+        [("village_key", ASCENDING)], unique=True, name="villages_key_unique"
+    )
+    await database.service_rates.create_index(
+        [("rental_type", ASCENDING)], unique=True, name="service_rates_type_unique"
+    )
+    await database.payments.create_index(
+        [("bill_id", ASCENDING), ("paid_at", -1)], name="payments_bill_history"
+    )
+    await database.invoice_links.create_index(
+        [("token_hash", ASCENDING)], unique=True, name="invoice_links_token_unique"
+    )
+    await database.gateway_orders.create_index(
+        [("order_id", ASCENDING)], unique=True, name="gateway_orders_id_unique"
+    )
+    await database.subsidy_schemes.create_index(
+        [("code", ASCENDING)], unique=True, name="subsidy_schemes_code_unique"
+    )
+    await database.subsidy_applications.create_index(
+        [("status", ASCENDING), ("created_at", -1)], name="subsidy_apps_status"
+    )
+    await database.tools.create_index(
+        [("code", ASCENDING)], unique=True, name="tools_code_unique"
+    )
+    await database.tool_checkouts.create_index(
+        [("tool_id", ASCENDING), ("status", ASCENDING)], name="tool_checkouts_status"
+    )
+    await database.maintenance_records.create_index(
+        [("machine_id", ASCENDING), ("created_at", -1)], name="maintenance_machine"
+    )
+    await database.incidents.create_index(
+        [("machine_id", ASCENDING), ("status", ASCENDING)], name="incidents_machine_status"
+    )
+    await database.expenses.create_index(
+        [("expense_date", -1)], name="expenses_date"
+    )
+    await database.operator_attendance.create_index(
+        [("operator_id", ASCENDING), ("day", ASCENDING)],
+        unique=True,
+        name="operator_attendance_unique",
+    )
+    await database.operator_wages.create_index(
+        [("operator_id", ASCENDING), ("period", ASCENDING)],
+        name="operator_wages_period",
+    )
+    await database.loans.create_index(
+        [("status", ASCENDING), ("created_at", -1)], name="loans_status"
+    )
 
 
 def serialize_document(document: dict[str, Any]) -> dict[str, Any]:

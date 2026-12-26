@@ -1,0 +1,155 @@
+.farmer-field-details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.farmer-detail-card {
+  padding: 24px;
+}
+
+.farmer-detail-card--wide {
+  grid-column: 1 / -1;
+}
+
+.farmer-detail-card--hero {
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  gap: 22px;
+  background: linear-gradient(135deg, #14532d, #15803d);
+  color: #fff;
+}
+
+.farmer-detail-card--hero > div {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 7px;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 14px;
+  background: rgba(255,255,255,.08);
+}
+
+.farmer-detail-card--hero > div span {
+  font-size: 1.45rem;
+  font-weight: 850;
+}
+
+.farmer-detail-card--hero > div p {
+  margin: 0;
+  color: #dcece2;
+  font-size: .78rem;
+}
+
+.farmer-detail-card--hero dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.farmer-detail-card--hero dl > div {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 11px;
+  padding: 12px;
+}
+
+.farmer-detail-card--hero dt {
+  color: #dcece2;
+  font-size: .68rem;
+}
+
+.farmer-detail-card--hero dd {
+  grid-column: 2;
+  margin: 0;
+  font-weight: 750;
+}
+
+.farmer-detail-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.farmer-detail-list > div {
+  display: grid;
+  gap: 4px;
+  border: 1px solid #edf1ee;
+  border-radius: 11px;
+  padding: 12px;
+}
+
+.farmer-detail-list dd {
+  margin: 0;
+  font-weight: 750;
+}
+
+.farmer-detail-note {
+  color: #66756d;
+  line-height: 1.7;
+}
+
+.farmer-detail-created {
+  margin: 18px 0 0;
+  color: #15803d;
+  font-size: .78rem;
+  font-weight: 750;
+}
+
+.farmer-history-list {
+  display: grid;
+  gap: 10px;
+}
+
+.farmer-history-list article {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border: 1px solid #edf1ee;
+  border-radius: 12px;
+  padding: 13px;
+}
+
+.farmer-history-list strong {
+  text-transform: capitalize;
+}
+
+.farmer-history-list p {
+  margin: 3px 0 0;
+  color: #66756d;
+  font-size: .76rem;
+}
+
+.farmer-history-list span {
+  border-radius: 999px;
+  padding: 5px 9px;
+  background: #e6f4ea;
+  color: #14532d;
+  font-size: .68rem;
+  font-weight: 800;
+  text-transform: capitalize;
+}
+
+.farmer-detail-empty {
+  display: grid;
+  justify-items: center;
+  padding: 22px;
+  text-align: center;
+}
+
+.farmer-detail-empty svg {
+  color: #15803d;
+}
+
+.farmer-detail-empty p {
+  margin: 5px 0 0;
+  color: #66756d;
+  font-size: .82rem;
+}
+

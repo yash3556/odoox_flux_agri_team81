@@ -10,6 +10,7 @@ class LoginUser(BaseModel):
     id: str
     name: str
     role: str
+    operator_id: str | None = None
 
 
 class LoginResponse(BaseModel):

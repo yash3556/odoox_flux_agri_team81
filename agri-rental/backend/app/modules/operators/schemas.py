@@ -1,11 +1,24 @@
 from datetime import datetime, time
+from typing import Literal
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+EmploymentType = Literal["permanent", "seasonal", "contract"]
+WageType = Literal["daily", "monthly", "per_hour"]
 
 
 class OperatorCreate(BaseModel):
     employee_code: str = Field(min_length=2, max_length=40)
     name: str = Field(min_length=1, max_length=120)
+    phone: str | None = Field(default=None, max_length=20)
+    address: str | None = Field(default=None, max_length=300)
+    license_number: str | None = Field(default=None, max_length=50)
+    employment_type: EmploymentType = "permanent"
+    join_date: str | None = None
+    wage_type: WageType = "monthly"
+    wage_rate_paise: int = Field(default=0, ge=0, le=100_000_000)
+    assigned_machine_id: str | None = None
+    notes: str | None = Field(default=None, max_length=500)
 
     @field_validator("employee_code")
     @classmethod
@@ -27,6 +40,15 @@ class OperatorCreate(BaseModel):
 class OperatorUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=120)
     is_active: bool | None = None
+    phone: str | None = Field(default=None, max_length=20)
+    address: str | None = Field(default=None, max_length=300)
+    license_number: str | None = Field(default=None, max_length=50)
+    employment_type: EmploymentType | None = None
+    join_date: str | None = None
+    wage_type: WageType | None = None
+    wage_rate_paise: int | None = Field(default=None, ge=0, le=100_000_000)
+    assigned_machine_id: str | None = None
+    notes: str | None = Field(default=None, max_length=500)
 
     @field_validator("name")
     @classmethod
@@ -40,10 +62,21 @@ class OperatorUpdate(BaseModel):
 
 
 class OperatorResponse(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
     id: str
     employee_code: str
     name: str
     is_active: bool
+    phone: str | None = None
+    address: str | None = None
+    license_number: str | None = None
+    employment_type: EmploymentType = "permanent"
+    join_date: str | None = None
+    wage_type: WageType = "monthly"
+    wage_rate_paise: int = 0
+    assigned_machine_id: str | None = None
+    notes: str | None = None
     created_at: datetime
     updated_at: datetime
 

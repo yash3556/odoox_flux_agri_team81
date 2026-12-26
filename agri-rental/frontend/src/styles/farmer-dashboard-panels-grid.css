@@ -1,0 +1,57 @@
+.farmer-dashboard__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(280px, .55fr);
+    gap: 22px;
+    scroll-margin-top: 84px;
+  }
+
+  .farmer-panel {
+    border: 1px solid #e1e8e3;
+    border-radius: 18px;
+    padding: 22px;
+    background: #fff;
+    box-shadow: 0 10px 30px rgba(20,83,45,.05);
+    scroll-margin-top: 84px;
+  }
+
+  .farmer-section-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  .farmer-section-heading > div > span,
+  .farmer-section-label {
+    color: #15803d;
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  .farmer-section-heading h2,
+  .farmer-panel__top h2 {
+    margin: 5px 0 0;
+    font-size: 1.35rem;
+  }
+
+  .farmer-link-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border: 0;
+    background: transparent;
+    color: #15803d;
+    font-weight: 750;
+    cursor: pointer;
+  }
+
+  .farmer-section-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  

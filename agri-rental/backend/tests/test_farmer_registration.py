@@ -10,8 +10,12 @@ from pymongo.errors import DuplicateKeyError
 from app.core.config import Settings
 from app.core.security import create_access_token, hash_password, verify_password
 import app.core.security as security
-from app.modules.farmers.schemas import FarmerCreate
-from app.modules.farmers.service import find_farmer_by_mobile, register_farmer
+from app.modules.farmers.schemas import FarmerCreate, FarmerUpdate
+from app.modules.farmers.service import (
+    find_farmer_by_mobile,
+    register_farmer,
+    update_farmer_profile,
+)
 from app.utils.phone import normalize_indian_mobile
 
 
@@ -33,9 +37,20 @@ class FarmerCollection:
 
     async def find_one(self, query: dict) -> dict | None:
         return next(
-            (document for document in self.documents if document["mobile"] == query["mobile"]),
+            (
+                document
+                for document in self.documents
+                if all(document.get(key) == value for key, value in query.items())
+            ),
             None,
         )
+
+    async def update_one(self, query: dict, update: dict):
+        document = await self.find_one(query)
+        if document is None:
+            return type("UpdateResult", (), {"matched_count": 0})()
+        document.update(update["$set"])
+        return type("UpdateResult", (), {"matched_count": 1})()
 
 
 class FakeDatabase:
@@ -119,6 +134,40 @@ def test_farmer_lookup_normalizes_mobile_input() -> None:
 
     assert farmer is not None
     assert farmer["mobile"] == "9876543210"
+
+
+def test_farmer_profile_update_changes_only_editable_fields() -> None:
+    database = FakeDatabase()
+    registered = asyncio.run(
+        register_farmer(
+            database,
+            FarmerCreate(
+                name="Ramesh",
+                mobile="9876543210",
+                village="Rau",
+                district="Indore",
+            ),
+        )
+    )
+
+    updated = asyncio.run(
+        update_farmer_profile(
+            database,
+            registered["id"],
+            FarmerUpdate(
+                name="Ramesh Patel",
+                email="RAMESH@example.com",
+                state="Madhya Pradesh",
+                preferred_language="hindi",
+            ),
+        )
+    )
+
+    assert updated["name"] == "Ramesh Patel"
+    assert updated["email"] == "ramesh@example.com"
+    assert updated["state"] == "Madhya Pradesh"
+    assert updated["preferred_language"] == "hindi"
+    assert updated["mobile"] == "9876543210"
 
 
 def test_staff_password_hash_and_jwt_round_trip(monkeypatch) -> None:

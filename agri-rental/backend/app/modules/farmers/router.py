@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
 from pymongo.asynchronous.database import AsyncDatabase
 
 from app.core.database import get_database
@@ -12,16 +12,33 @@ from app.modules.farmers.schemas import (
     FarmerDashboardResponse,
     FarmerRecognition,
     FarmerResponse,
+    FarmerUpdate,
 )
 from app.modules.farmers.service import (
     get_farmer_dashboard,
+    get_farmer_profile,
+    list_farmers,
     recognize_farmer,
     register_farmer,
+    update_farmer_profile,
 )
 
 router = APIRouter(prefix="/farmers", tags=["farmers"])
 StaffUser = Annotated[CurrentUser, Depends(require_roles("admin", "staff"))]
+ReadStaffUser = Annotated[CurrentUser, Depends(require_roles("admin", "staff", "owner"))]
 FarmerUser = Annotated[CurrentUser, Depends(require_roles("farmer"))]
+
+
+@router.get("")
+async def get_farmers_list(
+    database: Annotated[AsyncDatabase, Depends(get_database)],
+    _: ReadStaffUser,
+    search: str | None = Query(default=None),
+    village: str | None = Query(default=None),
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=50, ge=1, le=200),
+) -> dict:
+    return await list_farmers(database, search, village, page, page_size)
 
 
 @router.post("", response_model=FarmerResponse, status_code=status.HTTP_201_CREATED)
@@ -62,6 +79,23 @@ async def read_farmer_dashboard(
     return await get_farmer_dashboard(database, user.id)
 
 
+@router.get("/me/profile", response_model=FarmerResponse)
+async def read_farmer_profile(
+    database: Annotated[AsyncDatabase, Depends(get_database)],
+    user: FarmerUser,
+) -> FarmerResponse:
+    return await get_farmer_profile(database, user.id)
+
+
+@router.patch("/me/profile", response_model=FarmerResponse)
+async def edit_farmer_profile(
+    payload: FarmerUpdate,
+    database: Annotated[AsyncDatabase, Depends(get_database)],
+    user: FarmerUser,
+) -> FarmerResponse:
+    return await update_farmer_profile(database, user.id, payload)
+
+
 @router.post("/me/fields", response_model=FieldResponse, status_code=status.HTTP_201_CREATED)
 async def add_farmer_field(
     payload: FieldCreate,
@@ -69,3 +103,22 @@ async def add_farmer_field(
     user: FarmerUser,
 ) -> FieldResponse:
     return await create_field(database, user.id, payload)
+
+
+@router.get("/{farmer_id}", response_model=FarmerResponse)
+async def read_farmer_by_id(
+    database: Annotated[AsyncDatabase, Depends(get_database)],
+    _: ReadStaffUser,
+    farmer_id: str = Path(min_length=1, max_length=50),
+) -> FarmerResponse:
+    return await get_farmer_profile(database, farmer_id)
+
+
+@router.patch("/{farmer_id}", response_model=FarmerResponse)
+async def edit_farmer_by_id(
+    payload: FarmerUpdate,
+    database: Annotated[AsyncDatabase, Depends(get_database)],
+    _: StaffUser,
+    farmer_id: str = Path(min_length=1, max_length=50),
+) -> FarmerResponse:
+    return await update_farmer_profile(database, farmer_id, payload)

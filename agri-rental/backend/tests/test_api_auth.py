@@ -5,7 +5,7 @@ from bson import ObjectId
 from pymongo.errors import DuplicateKeyError
 
 from app.core.database import get_database
-from app.core.security import hash_password
+from app.core.security import create_access_token, hash_password
 from app.core.config import Settings
 import app.core.security as security
 from app.main import app
@@ -112,3 +112,41 @@ def test_farmer_endpoints_require_login_and_accept_staff_token(monkeypatch) -> N
     assert created.status_code == 201
     assert created.json()["mobile"] == "9876543210"
     assert duplicate.status_code == 409
+
+
+def test_farmer_token_restores_farmer_current_user(monkeypatch) -> None:
+    farmer_id = ObjectId()
+    database = FakeDatabase()
+    database.farmers.documents.append(
+        {
+            "_id": farmer_id,
+            "name": "Farmer",
+            "mobile": "9876543210",
+        }
+    )
+    app.dependency_overrides[get_database] = lambda: database
+    monkeypatch.setattr(
+        security,
+        "get_settings",
+        lambda: Settings(_env_file=None, jwt_secret="a" * 40),
+    )
+
+    async def make_request() -> httpx.Response:
+        token = create_access_token(str(farmer_id), "farmer")
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(
+            transport=transport, base_url="http://test"
+        ) as client:
+            return await client.get(
+                "/api/v1/auth/me",
+                headers={"Authorization": f"Bearer {token}"},
+            )
+
+    try:
+        response = asyncio.run(make_request())
+    finally:
+        app.dependency_overrides.pop(get_database, None)
+
+    assert response.status_code == 200
+    assert response.json()["role"] == "farmer"
+    assert response.json()["phone"] == "9876543210"

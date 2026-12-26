@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
 import { vi } from "vitest";
 
 import BookingsScreen from "./BookingsScreen";
@@ -22,7 +23,11 @@ test("booking form sends an existing intake source and fields", async () => {
   getBookings.mockResolvedValue([]);
   createBooking.mockResolvedValue({ id: "request-1" });
   const user = userEvent.setup();
-  render(<BookingsScreen />);
+  render(
+    <MemoryRouter>
+      <BookingsScreen />
+    </MemoryRouter>,
+  );
 
   await waitFor(() => expect(getBookings).toHaveBeenCalled());
   await user.selectOptions(screen.getByLabelText(/source/i), "missed_call");

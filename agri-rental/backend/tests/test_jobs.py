@@ -98,10 +98,37 @@ def test_job_completion_generates_bill(monkeypatch, tmp_path) -> None:
 
     assert completed["status"] == "completed"
     assert completed["bill_id"] == bill["id"]
+    assert bill["status"] == "draft"
     assert bill["rate_basis"] == "per_acre"
     assert bill["actual_area_acres"] == 2.5
     assert bill["amount_paise"] == 225_000
     assert len(database.bills.documents) == 1
+
+
+def test_duplicate_job_rejected_and_accept_flow() -> None:
+    from app.modules.jobs.enrichment import accept_assigned_job
+    from app.modules.jobs.service import _require_job, list_jobs
+    from datetime import date
+
+    database = SchedulingDatabase()
+    job_id, _ = _create_job(database)
+    existing_job = asyncio.run(_require_job(database, str(job_id)))
+
+    # Duplicate job for same reservation must raise 409
+    with pytest.raises(HTTPException) as err:
+        asyncio.run(create_job(database, JobCreate(reservation_id=str(existing_job["reservation_id"]))))
+    assert err.value.status_code == 409
+    assert err.value.detail["code"] == "JOB_ALREADY_EXISTS"
+
+    # Accept then start
+    accepted = asyncio.run(accept_assigned_job(database, existing_job))
+    assert accepted["status"] == "accepted"
+    started = asyncio.run(start_job(database, str(job_id), JobStart(start_hour_meter=100)))
+    assert started["status"] == "in_progress"
+
+    # Date filter works on list_jobs
+    assert len(asyncio.run(list_jobs(database, day=date(2027, 6, 10)))) == 1
+    assert len(asyncio.run(list_jobs(database, day=date(2027, 6, 11)))) == 0
 
 
 def test_end_hour_meter_cannot_precede_start_meter() -> None:
