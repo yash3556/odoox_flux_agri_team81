@@ -1,0 +1,49 @@
+import asyncio
+
+from app.core.database import create_indexes
+
+
+class IndexCollection:
+    def __init__(self) -> None:
+        self.created: list[tuple[list, dict]] = []
+
+    async def create_index(self, keys: list, **options) -> None:
+        self.created.append((keys, options))
+
+
+class FakeDatabase:
+    def __init__(self) -> None:
+        for collection_name in (
+            "users",
+            "farmers",
+            "fields",
+            "district_conversions",
+            "booking_requests",
+            "notification_outbox",
+            "otp_challenges",
+            "otp_rate_limits",
+            "documents",
+        ):
+            setattr(self, collection_name, IndexCollection())
+
+
+def test_startup_creates_unique_and_lookup_indexes() -> None:
+    database = FakeDatabase()
+    asyncio.run(create_indexes(database))
+
+    assert any(
+        options.get("unique") is True and options["name"] == "farmers_mobile_unique"
+        for _, options in database.farmers.created
+    )
+    assert any(
+        options.get("unique") is True and options["name"] == "district_conversion_unique"
+        for _, options in database.district_conversions.created
+    )
+    assert any(
+        options.get("expireAfterSeconds") == 172800
+        for _, options in database.otp_challenges.created
+    )
+    assert any(
+        options["name"] == "documents_review_queue"
+        for _, options in database.documents.created
+    )
