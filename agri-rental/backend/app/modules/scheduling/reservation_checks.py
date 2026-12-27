@@ -96,19 +96,38 @@ def _check_machine_types(rental_type: str, machines: list[dict]) -> None:
         )
 
 
+def shift_windows_for_range(operator: dict, start_local: datetime, end_local: datetime) -> list[tuple[datetime, datetime]]:
+    """Build IST shift windows covering start/end dates, supporting overnight shifts."""
+    windows: list[tuple[datetime, datetime]] = []
+    candidate_days = {
+        start_local.date() - timedelta(days=1),
+        start_local.date(),
+        end_local.date(),
+    }
+    for day in sorted(candidate_days):
+        for shift in operator.get("shifts", []):
+            if shift["weekday"] != day.weekday():
+                continue
+            s_time = time.fromisoformat(shift["starts_at"])
+            e_time = time.fromisoformat(shift["ends_at"])
+            s_dt = datetime.combine(day, s_time, LOCAL_ZONE)
+            e_day = day + timedelta(days=1) if e_time <= s_time else day
+            e_dt = datetime.combine(e_day, e_time, LOCAL_ZONE)
+            windows.append((s_dt, e_dt))
+    return windows
+
+
 def _check_operator_shift(operator: dict, starts_at: datetime, ends_at: datetime) -> None:
     start_local = starts_at.astimezone(LOCAL_ZONE)
     end_local = ends_at.astimezone(LOCAL_ZONE)
-    if start_local.date() != end_local.date():
+    if (ends_at - starts_at).total_seconds() > 24 * 3600:
         raise HTTPException(
             status_code=422,
-            detail={"code": "RESERVATION_CROSSES_LOCAL_DAY", "message": "A scheduled job must finish on the same local day."},
+            detail={"code": "RESERVATION_CROSSES_LOCAL_DAY", "message": "A single reservation cannot exceed 24 hours."},
         )
     available = any(
-        shift["weekday"] == start_local.weekday()
-        and time.fromisoformat(shift["starts_at"]) <= start_local.time().replace(tzinfo=None)
-        and end_local.time().replace(tzinfo=None) <= time.fromisoformat(shift["ends_at"])
-        for shift in operator.get("shifts", [])
+        w_start <= start_local and end_local <= w_end
+        for w_start, w_end in shift_windows_for_range(operator, start_local, end_local)
     )
     if not available:
         raise HTTPException(

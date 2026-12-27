@@ -72,10 +72,8 @@ class ReservationCreate(BaseModel):
             raise ValueError("Reservation timestamps must include a timezone.")
         if self.starts_at >= self.ends_at:
             raise ValueError("Reservation end must be later than reservation start.")
-        local_start = self.starts_at.astimezone(ZoneInfo("Asia/Kolkata"))
-        local_end = self.ends_at.astimezone(ZoneInfo("Asia/Kolkata"))
-        if local_start.date() != local_end.date():
-            raise ValueError("A reservation must start and finish on the same local day.")
+        if (self.ends_at - self.starts_at).total_seconds() > 24 * 3600:
+            raise ValueError("A single reservation cannot exceed 24 hours.")
         return self
 
 
@@ -192,4 +190,18 @@ class WeekCalendar(BaseModel):
 class ReservationDayResponse(BaseModel):
     day: date
     reservations: list[ReservationResponse]
+
+
+class AvailabilityPreviewRequest(BaseModel):
+    booking_request_id: str = Field(min_length=1, max_length=50)
+    starts_at: datetime
+    ends_at: datetime
+    machine_ids: list[str] = Field(default_factory=list, max_length=4)
+    operator_id: str | None = Field(default=None, max_length=50)
+
+    @model_validator(mode="after")
+    def check_tz(self) -> "AvailabilityPreviewRequest":
+        if self.starts_at.tzinfo is None or self.ends_at.tzinfo is None:
+            raise ValueError("Timestamps must include timezone.")
+        return self
 

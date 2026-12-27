@@ -6,8 +6,13 @@ from pymongo.asynchronous.database import AsyncDatabase
 
 from app.core.database import get_database
 from app.core.permissions import CurrentUser, require_roles
+from app.modules.scheduling.availability_preview import (
+    build_availability_preview,
+    list_eligible_bookings,
+)
 from app.modules.scheduling.calendar_service import get_day_calendar, get_week_calendar
 from app.modules.scheduling.schemas import (
+    AvailabilityPreviewRequest,
     QueueEntry,
     QueueOverrideCreate,
     DayCalendar,
@@ -60,6 +65,30 @@ async def override_queue(
     request_id: str = Path(min_length=1, max_length=50),
 ) -> dict:
     return await override_queue_position(database, request_id, payload.reason, user.id)
+
+
+@router.get("/eligible-bookings")
+async def get_eligible_bookings_route(
+    database: Annotated[AsyncDatabase, Depends(get_database)],
+    _: StaffUser,
+) -> list[dict]:
+    return await list_eligible_bookings(database)
+
+
+@router.post("/availability-preview")
+async def preview_reservation_availability(
+    payload: AvailabilityPreviewRequest,
+    database: Annotated[AsyncDatabase, Depends(get_database)],
+    _: StaffUser,
+) -> dict:
+    return await build_availability_preview(
+        database=database,
+        booking_request_id=payload.booking_request_id,
+        starts_at=payload.starts_at,
+        ends_at=payload.ends_at,
+        selected_machine_ids=payload.machine_ids,
+        selected_operator_id=payload.operator_id,
+    )
 
 
 @router.post(

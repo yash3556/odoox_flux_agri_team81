@@ -18,6 +18,18 @@ export function getReservations(token, day) {
   return apiRequest(`/api/v1/scheduling/reservations${query}`, { token });
 }
 
+export function getEligibleBookings(token) {
+  return apiRequest("/api/v1/scheduling/eligible-bookings", { token });
+}
+
+export function getAvailabilityPreview(token, payload) {
+  return apiRequest("/api/v1/scheduling/availability-preview", {
+    method: "POST",
+    token,
+    body: payload,
+  });
+}
+
 export function createReservation(token, payload) {
   return apiRequest("/api/v1/scheduling/reservations", {
     method: "POST",
