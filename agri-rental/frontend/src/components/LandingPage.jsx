@@ -100,6 +100,7 @@ function Icon({ name, size = 18 }) {
 export default function LandingPage() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState("home");
 
   useEffect(() => {
     const updateScroll = () => setScrolled(window.scrollY > 24);
@@ -108,7 +109,48 @@ export default function LandingPage() {
     return () => window.removeEventListener("scroll", updateScroll);
   }, []);
 
+  useEffect(() => {
+    // Scroll-triggered reveals + active nav link spy
+    const targets = document.querySelectorAll(".dharti-public [data-reveal]");
+    const sections = document.querySelectorAll(".dharti-public section[id]");
+    if (typeof IntersectionObserver === "undefined") {
+      targets.forEach((el) => el.classList.add("is-visible"));
+      return undefined;
+    }
+    const revealObs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            revealObs.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" },
+    );
+    targets.forEach((el) => revealObs.observe(el));
+
+    const navObs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && entry.target.id) {
+            setActiveSection(entry.target.id);
+          }
+        });
+      },
+      { rootMargin: "-40% 0px -50% 0px" },
+    );
+    sections.forEach((el) => navObs.observe(el));
+
+    return () => {
+      revealObs.disconnect();
+      navObs.disconnect();
+    };
+  }, []);
+
   const closeMenu = () => setMenuOpen(false);
+  const navClass = (id) => `nav-link${activeSection === id ? " active" : ""}`;
+  const mNavClass = (id) => `mobile-nav-link${activeSection === id ? " active" : ""}`;
 
   return (
     <div className="dharti-public">
@@ -123,10 +165,10 @@ export default function LandingPage() {
           </Link>
 
           <nav className="desktop-nav" aria-label="Main navigation">
-            <a className="nav-link active" href="#home">Home</a>
-            <a className="nav-link" href="#story">About Us</a>
-            <a className="nav-link" href="#equipment">Products &amp; Services</a>
-            <a className="nav-link" href="#contact">Contact Us</a>
+            <a className={navClass("home")} href="#home">Home</a>
+            <a className={navClass("story")} href="#story">About Us</a>
+            <a className={navClass("equipment")} href="#equipment">Products &amp; Services</a>
+            <a className={navClass("contact")} href="#contact">Contact Us</a>
           </nav>
 
           <Link className="header-cta" to="/login">
@@ -146,18 +188,21 @@ export default function LandingPage() {
 
         {menuOpen && (
           <nav className="mobile-nav" aria-label="Mobile navigation">
-            <a className="mobile-nav-link active" href="#home" onClick={closeMenu}>
+            <a className={mNavClass("home")} href="#home" onClick={closeMenu}>
               Home <Icon name="arrowUpRight" size={17} />
             </a>
-            <a className="mobile-nav-link" href="#story" onClick={closeMenu}>
+            <a className={mNavClass("story")} href="#story" onClick={closeMenu}>
               About Us <Icon name="arrowUpRight" size={17} />
             </a>
-            <a className="mobile-nav-link" href="#equipment" onClick={closeMenu}>
+            <a className={mNavClass("equipment")} href="#equipment" onClick={closeMenu}>
               Products &amp; Services <Icon name="arrowUpRight" size={17} />
             </a>
-            <a className="mobile-nav-link" href="#contact" onClick={closeMenu}>
+            <a className={mNavClass("contact")} href="#contact" onClick={closeMenu}>
               Contact Us <Icon name="arrowUpRight" size={17} />
             </a>
+            <Link className="mobile-nav-cta" to="/login" onClick={closeMenu}>
+              Staff login <Icon name="arrowUpRight" size={16} />
+            </Link>
           </nav>
         )}
       </header>
@@ -203,16 +248,18 @@ export default function LandingPage() {
 
         <section className="story-section section-pad" id="story">
           <div className="page-width story-grid">
-            <div className="story-image-wrap">
-              <img
-                className="story-image"
-                src="https://images.unsplash.com/photo-1560493676-04071c5f467b?auto=format&fit=crop&w=1400&q=85"
-                alt="Cultivated farmland near the beginning of a growing season"
-                loading="lazy"
-              />
+            <div className="story-image-wrap" data-reveal="image">
+              <div className="story-image-frame">
+                <img
+                  className="story-image"
+                  src="https://images.unsplash.com/photo-1560493676-04071c5f467b?auto=format&fit=crop&w=1400&q=85"
+                  alt="Cultivated farmland near the beginning of a growing season"
+                  loading="lazy"
+                />
+              </div>
               <span className="image-caption">A little more within reach.</span>
             </div>
-            <div className="story-copy">
+            <div className="story-copy" data-reveal="" style={{ "--reveal-delay": "120ms" }}>
               <span className="eyebrow"><Icon name="sprout" size={14} /> A practical way forward</span>
               <h2>Good tools make hard work <em>go further.</em></h2>
               <p>
@@ -243,7 +290,7 @@ export default function LandingPage() {
         </section>
 
         <section className="reach-strip" aria-label="Service area">
-          <div className="page-width reach-inner">
+          <div className="page-width reach-inner" data-reveal="">
             <p>Local knowledge.<br /><em>Made for farming communities.</em></p>
             <div className="reach-figure">
               <strong>40</strong>
@@ -257,7 +304,7 @@ export default function LandingPage() {
 
         <section className="equipment-preview section-pad" id="equipment">
           <div className="page-width">
-            <div className="section-heading-row">
+            <div className="section-heading-row" data-reveal="">
               <div>
                 <span className="eyebrow">The right tool, for the right work</span>
                 <h2>Equipment for <em>every season.</em></h2>
@@ -269,7 +316,12 @@ export default function LandingPage() {
 
             <div className="product-preview-grid">
               {products.map((product, index) => (
-                <article className={`preview-card preview-card-${index + 1}`} key={product.id}>
+                <article
+                  className={`preview-card preview-card-${index + 1}`}
+                  key={product.id}
+                  data-reveal=""
+                  style={{ "--reveal-delay": `${index * 110}ms` }}
+                >
                   <div className="preview-image">
                     <img src={product.image} alt={product.alt} loading="lazy" />
                     <span className="preview-index">{product.number}</span>
@@ -291,7 +343,7 @@ export default function LandingPage() {
         <section className="home-belief" id="contact">
           <div className="belief-image" aria-hidden="true" />
           <div className="belief-shade" aria-hidden="true" />
-          <div className="page-width belief-copy">
+          <div className="page-width belief-copy" data-reveal="">
             <span className="eyebrow">A better way to get the work done</span>
             <h2>Let ownership be a choice.<br /><em>Not a barrier.</em></h2>
             <p>

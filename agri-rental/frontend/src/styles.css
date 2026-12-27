@@ -1,6 +1,7 @@
 @import "./styles/base.css";
 @import "./styles/forms.css";
 @import "./styles/landing.css";
+@import "./styles/landing-polish.css";
 @import "./styles/dashboard.css";
 @import "./styles/farmer-dashboard-layout.css";
 @import "./styles/farmer-dashboard-panels-grid.css";
@@ -19,3 +20,4 @@
 @import "./styles/theme-indigo.css";
 @import "./styles/charts-theme.css";
 @import "./styles/farmer-theme.css";
+@import "./styles/responsive.css";

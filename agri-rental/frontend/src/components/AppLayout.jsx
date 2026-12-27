@@ -99,6 +99,13 @@ export default function AppLayout() {
 
   return (
     <div className="app-shell">
+      {open && (
+        <div
+          className="dh-sidebar-backdrop"
+          aria-hidden="true"
+          onClick={() => setOpen(false)}
+        />
+      )}
       <aside className={`sidebar ${open ? "sidebar--open" : ""}`}>
         <NavLink className="brand brand--sidebar" to="/" onClick={() => setOpen(false)}>
           <Logo size={34} showText lightText subtitle="Agri Rentals" />
